@@ -1,0 +1,626 @@
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  HelpCircle,
+  Menu,
+  Moon,
+  PanelLeftOpen,
+  Play,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BriefEditor } from './components/BriefEditor';
+import { DropdownMenu } from './components/DropdownMenu';
+import { JsonExportView } from './components/JsonExportView';
+import { PresentationMode } from './components/PresentationMode';
+import { SavedDecksView } from './components/SavedDecksView';
+import { GuideSubView, Sidebar, WorkspaceTab } from './components/Sidebar';
+import { SlideCanvas } from './components/SlideCanvas';
+import { SystemHelpModal } from './components/SystemHelpModal';
+import { TrainingGuideView } from './components/TrainingGuideView';
+import {
+  CATASTRAVE_BRIEF,
+  CATASTRAVE_DECK,
+  SLIDE_STRUCTURE_META,
+} from './data/catastraExample';
+import {
+  CATASTRAVE_GUIDE_BRIEF,
+  CATASTRAVE_GUIDE_MARKDOWN,
+} from './data/catastraGuideExample';
+import {
+  PresentationDeck,
+  ProductBrief,
+  SavedDeckRecord,
+  SlideData,
+  TrainingGuideBrief,
+} from './types';
+import { auditDeck } from './utils/deckValidation';
+
+const STORAGE_KEY = 'decklatam_saved_decks_v1';
+const GUIDE_STORAGE_KEY = 'decklatam_training_guide_v1';
+const THEME_STORAGE_KEY = 'decklatam_theme_v1';
+
+const DEFAULT_RECORD: SavedDeckRecord = {
+  id: 'catastrave-demo',
+  createdAt: '2026-12-01T12:00:00.000Z',
+  updatedAt: '2026-12-01T12:00:00.000Z',
+  brief: CATASTRAVE_BRIEF,
+  deck: CATASTRAVE_DECK,
+};
+
+function loadSavedRecords(): SavedDeckRecord[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [DEFAULT_RECORD];
+    const parsed = JSON.parse(raw) as SavedDeckRecord[];
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    return [DEFAULT_RECORD];
+  } catch {
+    return [DEFAULT_RECORD];
+  }
+}
+
+export default function App() {
+  const [records, setRecords] = useState<SavedDeckRecord[]>(loadSavedRecords);
+  const [activeId, setActiveId] = useState<string>(() => loadSavedRecords()[0].id);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('presentacion');
+  const [guideSubView, setGuideSubView] = useState<GuideSubView>('reader');
+  const [currentOrder, setCurrentOrder] = useState<number>(1);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [notesExpanded, setNotesExpanded] = useState<boolean>(true);
+  const [helpOpen, setHelpOpen] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch {
+      // Ignore
+    }
+    return 'light';
+  });
+
+  const [guideState, setGuideState] = useState<{
+    brief: TrainingGuideBrief;
+    markdown: string;
+  }>(() => {
+    try {
+      const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { brief?: TrainingGuideBrief; markdown?: string };
+        if (parsed.brief && parsed.markdown) {
+          return { brief: parsed.brief, markdown: parsed.markdown };
+        }
+      }
+    } catch {
+      // Fallback to preset
+    }
+    return {
+      brief: CATASTRAVE_GUIDE_BRIEF,
+      markdown: CATASTRAVE_GUIDE_MARKDOWN,
+    };
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const activeRecord = useMemo(
+    () => records.find((r) => r.id === activeId) || records[0] || DEFAULT_RECORD,
+    [records, activeId]
+  );
+
+  const activeDeck = activeRecord.deck;
+  const activeBrief = activeRecord.brief;
+  const currentSlide =
+    activeDeck.slides.find((s) => s.order === currentOrder) || activeDeck.slides[0];
+
+  const audit = useMemo(
+    () => auditDeck(activeDeck, activeBrief.allowTechnicalJargon),
+    [activeDeck, activeBrief.allowTechnicalJargon]
+  );
+
+  const currentSlideAudit = audit.slides.find((s) => s.order === currentSlide.order);
+
+  const slideDropdownOptions = useMemo(
+    () =>
+      activeDeck.slides.map((s) => {
+        const meta = SLIDE_STRUCTURE_META.find((m) => m.order === s.order);
+        return {
+          id: String(s.order),
+          label: `${String(s.order).padStart(2, '0')}. ${meta?.label || s.type}`,
+          hint: s.title,
+        };
+      }),
+    [activeDeck.slides]
+  );
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const slideMatches = activeDeck.slides
+      .filter((s) => {
+        const text = `${s.title} ${s.subtitle} ${s.bullets.join(' ')} ${s.presenter_notes}`.toLowerCase();
+        return text.includes(q);
+      })
+      .slice(0, 5)
+      .map((s) => ({
+        kind: 'slide' as const,
+        order: s.order,
+        title: `Slide ${String(s.order).padStart(2, '0')}: ${s.title}`,
+        subtitle: s.subtitle,
+      }));
+
+    const guideLines = guideState.markdown
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => (l.startsWith('## ') || l.startsWith('### ')) && l.toLowerCase().includes(q))
+      .slice(0, 3)
+      .map((l) => ({
+        kind: 'guide' as const,
+        title: l.replace(/^#+\s*/, ''),
+        subtitle: `Guía de ${guideState.brief.productName}`,
+      }));
+
+    return [...slideMatches, ...guideLines];
+  }, [searchQuery, activeDeck.slides, guideState]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [records]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(guideState));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [guideState]);
+
+  const handleUpdateSlide = (updatedSlide: SlideData) => {
+    const updatedSlides = activeDeck.slides.map((s) =>
+      s.order === updatedSlide.order ? updatedSlide : s
+    );
+    const updatedDeck: PresentationDeck = {
+      ...activeDeck,
+      slides: updatedSlides,
+    };
+
+    setRecords((prev) =>
+      prev.map((rec) =>
+        rec.id === activeRecord.id
+          ? { ...rec, deck: updatedDeck, updatedAt: new Date().toISOString() }
+          : rec
+      )
+    );
+  };
+
+  const handleDeckGenerated = (newDeck: PresentationDeck, newBrief: ProductBrief) => {
+    const newRecord: SavedDeckRecord = {
+      id: `deck-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      brief: newBrief,
+      deck: newDeck,
+    };
+
+    setRecords((prev) => [newRecord, ...prev]);
+    setActiveId(newRecord.id);
+    setCurrentOrder(1);
+    setActiveTab('presentacion');
+  };
+
+  const handleSelectRecord = (rec: SavedDeckRecord) => {
+    setActiveId(rec.id);
+    setCurrentOrder(1);
+    setActiveTab('presentacion');
+  };
+
+  const handleDeleteRecord = (id: string) => {
+    setRecords((prev) => {
+      const next = prev.filter((r) => r.id !== id);
+      if (next.length === 0) return [DEFAULT_RECORD];
+      if (activeId === id) {
+        setActiveId(next[0].id);
+        setCurrentOrder(1);
+      }
+      return next;
+    });
+  };
+
+  const currentSectionTitle =
+    activeTab === 'presentacion'
+      ? `${activeDeck.presentation.product} / Presentación`
+      : activeTab === 'guia'
+        ? `${guideState.brief.productName} / Guía de Uso`
+        : activeTab === 'brief'
+          ? 'Editor de Brief B2B'
+          : activeTab === 'json'
+            ? `${activeDeck.presentation.product} / Salida JSON`
+            : 'Documentos Guardados';
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-200">
+      {/* Collapsible Left Sidebar */}
+      <Sidebar
+        isOpen={sidebarOpen}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        onToggleCollapse={() => setSidebarOpen((v) => !v)}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onSelectGuideSubView={setGuideSubView}
+        records={records}
+        activeDeckId={activeRecord.id}
+        onSelectDeck={handleSelectRecord}
+        guideProductName={guideState.brief.productName}
+      />
+
+      {/* Right Main Column */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Bar */}
+        <header className="no-print sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm">
+          <div className="flex items-center justify-between gap-4 px-5 py-3">
+            {/* Zone 1: Sidebar toggle + Context Title */}
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                aria-label="Abrir menú lateral"
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden rounded-lg border border-slate-200 dark:border-slate-800 p-2 text-slate-600 dark:text-slate-300"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+
+              {!sidebarOpen && (
+                <button
+                  type="button"
+                  aria-label="Expandir menú lateral"
+                  onClick={() => setSidebarOpen(true)}
+                  className="hidden lg:inline-flex rounded-lg border border-slate-200 dark:border-slate-800 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                >
+                  <PanelLeftOpen className="h-4 w-4" />
+                </button>
+              )}
+
+              <span className="font-display text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                {currentSectionTitle}
+              </span>
+            </div>
+
+            {/* Zone 2: Live Search */}
+            <div ref={searchRef} className="relative hidden md:block w-full max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="search"
+                value={searchQuery}
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchOpen(true);
+                }}
+                placeholder="Buscar en slides o guía..."
+                className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-700 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Limpiar búsqueda"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+
+              {searchOpen && searchQuery.trim().length > 0 && (
+                <div className="absolute left-0 right-0 mt-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 shadow-lg z-40">
+                  {searchResults.length === 0 ? (
+                    <div className="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400">
+                      Sin resultados para "{searchQuery}"
+                    </div>
+                  ) : (
+                    searchResults.map((res, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          if (res.kind === 'slide') {
+                            setCurrentOrder(res.order);
+                            setActiveTab('presentacion');
+                          } else {
+                            setActiveTab('guia');
+                            setGuideSubView('reader');
+                          }
+                          setSearchOpen(false);
+                        }}
+                        className="w-full rounded-lg px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          {res.title}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {res.subtitle}
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Zone 3: Theme Toggle + Primary Action */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                aria-label="Cambiar tema claro u oscuro"
+                onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsFullscreen(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Presentar
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Viewport */}
+        <main className="flex-1 w-full max-w-[1280px] mx-auto px-5 sm:px-8 py-6">
+          {activeTab === 'presentacion' && (
+            <div className="space-y-5">
+              {/* Slide Controls + Quick Slide Dropdown */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <DropdownMenu
+                    label={`Slide ${String(currentSlide.order).padStart(2, '0')}: ${
+                      SLIDE_STRUCTURE_META.find((m) => m.order === currentSlide.order)?.label ||
+                      currentSlide.type
+                    }`}
+                    options={slideDropdownOptions}
+                    selectedId={String(currentSlide.order)}
+                    onSelect={(id) => setCurrentOrder(Number(id))}
+                  />
+
+                  <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span>{activeDeck.presentation.audience}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="capitalize">Tono {activeDeck.presentation.tone}</span>
+                    {audit.totalPending > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-medium text-amber-700 dark:text-amber-400 tabular-nums">
+                          {audit.totalPending} por confirmar
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentOrder((o) => Math.max(1, o - 1))}
+                    disabled={currentSlide.order <= 1}
+                    aria-label="Slide anterior"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    Anterior
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentOrder((o) => Math.min(activeDeck.slides.length, o + 1))
+                    }
+                    disabled={currentSlide.order >= activeDeck.slides.length}
+                    aria-label="Siguiente slide"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                  >
+                    Siguiente
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Animated 16:9 Slide Canvas */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${activeRecord.id}-${currentSlide.order}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <SlideCanvas
+                    slide={currentSlide}
+                    productName={activeDeck.presentation.product}
+                    onUpdateSlide={handleUpdateSlide}
+                  />
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Expandable Presenter Notes + Visual Hint */}
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={notesExpanded}
+                  onClick={() => setNotesExpanded((v) => !v)}
+                  className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                >
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      Notas del presentador y guía visual
+                    </span>
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                      ·
+                    </span>
+                    <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                      Título: {currentSlideAudit?.titleWordCount || 0} palabras
+                    </span>
+                    {currentSlideAudit &&
+                    (currentSlideAudit.titleTooLong ||
+                      currentSlideAudit.jargonFound.length > 0) ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-red-700 dark:text-red-400">
+                        <AlertCircle className="h-3.5 w-3.5" />
+                        {currentSlideAudit.jargonFound.length > 0
+                          ? `Evitar: ${currentSlideAudit.jargonFound.join(', ')}`
+                          : 'Título excede el límite'}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Reglas cumplidas
+                      </span>
+                    )}
+                  </div>
+
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
+                      notesExpanded ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {notesExpanded && (
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-12 border-t border-slate-100 dark:border-slate-800 p-5">
+                    <div className="md:col-span-7">
+                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Guion conversacional para la reunión
+                      </div>
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {currentSlide.presenter_notes}
+                      </p>
+                    </div>
+                    <div className="md:col-span-5 border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-800 pt-4 md:pt-0 md:pl-5">
+                      <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Referencia visual recomendada
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        {currentSlide.visual_hint}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'guia' && (
+            <TrainingGuideView
+              initialBrief={guideState.brief}
+              initialMarkdown={guideState.markdown}
+              subView={guideSubView}
+              onChangeSubView={setGuideSubView}
+              onUpdateGuide={(markdown, brief) => setGuideState({ markdown, brief })}
+              searchQuery={searchQuery}
+            />
+          )}
+
+          {activeTab === 'brief' && (
+            <BriefEditor
+              initialBrief={activeBrief}
+              onDeckGenerated={handleDeckGenerated}
+            />
+          )}
+
+          {activeTab === 'json' && (
+            <JsonExportView
+              deck={activeDeck}
+              allowJargon={activeBrief.allowTechnicalJargon}
+              onSelectSlide={(order) => {
+                setCurrentOrder(order);
+                setActiveTab('presentacion');
+              }}
+              onUpdateDeck={(updatedDeck) => {
+                setRecords((prev) =>
+                  prev.map((rec) =>
+                    rec.id === activeRecord.id
+                      ? { ...rec, deck: updatedDeck, updatedAt: new Date().toISOString() }
+                      : rec
+                  )
+                );
+              }}
+            />
+          )}
+
+          {activeTab === 'guardadas' && (
+            <SavedDecksView
+              records={records}
+              activeId={activeRecord.id}
+              onSelectRecord={handleSelectRecord}
+              onDeleteRecord={handleDeleteRecord}
+              onCreateNew={() => setActiveTab('brief')}
+            />
+          )}
+        </main>
+      </div>
+
+      {isFullscreen && (
+        <PresentationMode
+          deck={activeDeck}
+          initialSlideOrder={currentSlide.order}
+          onClose={() => setIsFullscreen(false)}
+        />
+      )}
+
+      {/* Minimalist floating system info button */}
+      {!isFullscreen && (
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          aria-label="Guía práctica e información del sistema"
+          title="Guía práctica de Zent"
+          className="no-print fixed bottom-6 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 shadow-md hover:border-blue-700 hover:text-blue-700 dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors"
+        >
+          <HelpCircle className="h-5 w-5" />
+        </button>
+      )}
+
+      <SystemHelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+    </div>
+  );
+}

@@ -1,11 +1,113 @@
-<div align="center">
+# Zent — Tu discurso, en foco (`v1.0.0`)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Plataforma web interactiva diseñada para crear, editar, proyectar y exportar **presentaciones comerciales B2B de 12 slides** y **guías de capacitación paso a paso** pensadas para clientes y equipos operativos en Latinoamérica.
 
-  <h1>Built with AI Studio</h2>
+Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni claves de pago) y guarda automáticamente los cambios y documentos en el almacenamiento local (`localStorage`).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+> **Documentación relacionada:**  
+> - Hoja de ruta de próximas versiones: [`ROADMAP.md`](./ROADMAP.md)  
+> - Guía de continuidad técnica y reglas para agentes de IA: [`AGENTS.md`](./AGENTS.md)
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+---
 
-</div>
+## 1. ¿Qué resuelve este sistema?
+
+1. **Estandariza el discurso de ventas B2B (12 Slides obligatorias):**
+   Transforma un *brief* comercial en una presentación estructurada de 15 minutos con:
+   - Portada, El Problema, La Solución, Cómo Se Ve (Demo), Roles, Características Clave, Comparativa vs. Competencia (tabla de 3 columnas), Prueba Social, Inversión/Precio, Objeciones (formato pregunta → respuesta), Seguridad y Cierre/CTA.
+   - Reglas automáticas de calidad: no inventa datos (marca lo faltante como `[PENDIENTE]`), evita jerga técnica innecesaria y valida la longitud de los títulos.
+2. **Genera manuales de usuario sin tecnicismos (Guías de Capacitación):**
+   Convierte el *brief* operativo de un producto en una guía clara y empática para cualquier persona de 20 a 70 años, dividida por roles (Sección A y Sección B), con pasos físicos exactos (`🎯 Objetivo`, `📋 Pasos`, `💡 Consejo`, `⚠️ Importante`, `✅ Confirmación`), preguntas frecuentes en acordeón, glosario simple y soporte.
+3. **Incluye el caso completo de CatastraVE precargado:**
+   Desde el primer ingreso muestra tanto la presentación comercial de 12 slides como la guía de uso para Broker y Asesor listas para presentar o adaptar.
+
+---
+
+## 2. Funcionalidades principales (`v1.0.0`)
+
+- **Barra lateral colapsable y buscador global:** Navegación rápida entre presentaciones guardadas, creación de nuevos briefs, salida JSON, guía de capacitación y biblioteca de documentos.
+- **Visor de Presentaciones:**
+  - Selector desplegable para saltar a cualquier slide (`01` a `12`) y controles `Anterior / Siguiente`.
+  - **Edición en línea** directa sobre cada slide (título, subtítulo, puntos clave, notas del presentador y referencia visual).
+  - **Panel expandible** con guion conversacional del presentador y auditoría de reglas en tiempo real.
+  - **Modo Presentar (Pantalla Completa)** con navegación por teclado (`←`, `→`, `Esc`) y notas opcionales en vivo.
+- **Editor de Brief (Presentaciones y Guías):**
+  - Modo **Formulario guiado** o **Pegar texto** directo desde WhatsApp/correo/documento.
+  - Botón para cargar el ejemplo de **CatastraVE** o limpiar para un cliente nuevo.
+- **Salida JSON y Guion Markdown:**
+  - Vista de **JSON estricto** lista para copiar o descargar como archivo `.json`.
+  - **Editor directo de JSON** con validación de sintaxis para aplicar cambios al instante.
+  - Exportación a **Guion Markdown** y panel de auditoría de reglas.
+- **Visor de Guías de Capacitación:**
+  - Índice lateral fijo único que acompaña la lectura sin duplicar contenidos.
+  - Cajas diferenciadas para Consejos (`💡`), Advertencias (`⚠️`) y Confirmaciones (`✅`).
+  - **Acordeones interactivos** para Preguntas Frecuentes (FAQ) y Glosario Simple.
+  - Edición directa en Markdown y botones para copiar, descargar `.md` o **Exportar a PDF** (listo para imprimir limpio).
+- **Ayuda integrada y Modo Claro/Oscuro:**
+  - **Botón flotante `?` minimalista** en la esquina inferior derecha que abre una guía práctica rápida sobre cómo usar **Zent** paso a paso.
+  - Interruptor único de **Tema Claro/Oscuro** en la barra superior con persistencia automática.
+
+---
+
+## 3. Arquitectura y archivos clave
+
+```text
+├── package.json                      # Versión v1.0.0 y scripts de ejecución
+├── server.ts                         # Servidor Express + Vite (puerto 3000)
+├── index.html                        # Documento base, metadatos y tipografías
+├── README.md                         # Visión general del sistema (este archivo)
+├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
+├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.4.0)
+└── src/
+    ├── App.tsx                       # Shell principal (Sidebar, Topbar, Buscador, Vistas, botón '?')
+    ├── index.css                     # Estilos Tailwind v4, modo oscuro y estilos de impresión PDF
+    ├── types.ts                      # Contratos de datos para Briefs, Slides y Guías
+    ├── data/
+    │   ├── catastraExample.ts        # Brief y presentación de 12 slides de CatastraVE
+    │   └── catastraGuideExample.ts   # Brief y manual paso a paso de CatastraVE
+    ├── utils/
+    │   ├── localGenerators.ts        # Generadores locales de presentaciones (12 slides) y guías (Markdown)
+    │   └── deckValidation.ts         # Auditoría de reglas ([PENDIENTE], jerga, palabras) y exportadores
+    └── components/
+        ├── Sidebar.tsx               # Menú lateral colapsable con grupos desplegables
+        ├── DropdownMenu.tsx          # Selector desplegable reutilizable
+        ├── SlideCanvas.tsx           # Lienzo 16:9 de cada slide y editor en línea
+        ├── SlideVisualMockup.tsx     # Esquemas visuales adaptados a cada tipo de slide
+        ├── PresentationMode.tsx      # Proyector a pantalla completa con notas
+        ├── BriefEditor.tsx           # Formulario y parser de brief comercial B2B
+        ├── JsonExportView.tsx        # Visor/editor de JSON estricto, Markdown y auditoría
+        ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario y exportador PDF
+        ├── SavedDecksView.tsx        # Biblioteca de presentaciones guardadas en el navegador
+        └── SystemHelpModal.tsx       # Modal de guía práctica del sistema (botón '?')
+```
+
+---
+
+## 4. Cómo ejecutar el proyecto localmente
+
+Requisitos previos: **Node.js 20+** (probado en Node v22).
+
+```bash
+# 1. Instalar dependencias
+npm install
+
+# 2. Iniciar en modo desarrollo (http://localhost:3000)
+npm run dev
+
+# 3. Verificar tipos de TypeScript y compilar para producción
+npm run lint
+npm run build
+
+# 4. Ejecutar versión compilada en producción
+NODE_ENV=production npm start
+```
+
+---
+
+## 5. Limpieza de interfaz y control de calidad
+
+Se unificaron los controles de navegación para evitar botones repetidos en pantalla:
+- Se dejó un único botón **Presentar** en la barra superior (eliminando el botón flotante duplicado de pantalla completa).
+- Se dejó un único selector de **Tema Claro/Oscuro** en la barra superior (eliminando el duplicado en la barra lateral).
+- Se concentraron las subvistas del manual (**Manual Web**, **Editar Markdown**, **Crear desde Brief**) en la barra de la guía para evitar duplicar pestañas con el menú lateral.
+- Se dejó un único **Índice de la Guía** en la columna izquierda de lectura.

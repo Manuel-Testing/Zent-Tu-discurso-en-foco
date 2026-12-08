@@ -1,0 +1,6 @@
+{
+  "name": "DeckLatam",
+  "description": "Estudio de diseño y generación de presentaciones comerciales B2B de 12 slides para el mercado latinoamericano.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
