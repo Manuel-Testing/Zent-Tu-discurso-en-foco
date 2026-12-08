@@ -53,6 +53,8 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 
 ```text
 ├── package.json                      # Versión v1.0.0 y scripts de ejecución
+├── vite.config.ts                    # Configuración Vite con base '/zent/' en build y fallback 404.html
+├── .github/workflows/deploy.yml      # Flujo automático de despliegue a GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000)
 ├── index.html                        # Documento base, metadatos y tipografías
 ├── README.md                         # Visión general del sistema (este archivo)
@@ -104,7 +106,21 @@ NODE_ENV=production npm start
 
 ---
 
-## 5. Limpieza de interfaz y control de calidad
+## 5. Despliegue en GitHub Pages
+
+El proyecto ya está listo para publicarse en **GitHub Pages** sin configuración adicional:
+
+1. **`vite.config.ts`** usa `base: '/zent/'` automáticamente al compilar (`npm run build`) y genera `dist/404.html` como respaldo SPA.
+   - Si tu repositorio tiene otro nombre, cambia `'/zent/'` en `vite.config.ts` o usa la variable `VITE_BASE_PATH`.
+   - En desarrollo (`npm run dev`), mantiene `'/'` para no afectar la vista previa local.
+2. **Despliegue automático incluido (`.github/workflows/deploy.yml`):**
+   - Sube el proyecto a GitHub en la rama `main`.
+   - En tu repositorio ve a **Settings → Pages → Build and deployment → Source** y selecciona **GitHub Actions**.
+   - El flujo compilará el sitio detectando el nombre del repositorio automáticamente y lo publicará.
+
+---
+
+## 6. Limpieza de interfaz y control de calidad
 
 Se unificaron los controles de navegación para evitar botones repetidos en pantalla:
 - Se dejó un único botón **Presentar** en la barra superior (eliminando el botón flotante duplicado de pantalla completa).

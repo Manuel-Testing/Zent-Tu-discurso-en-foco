@@ -21,8 +21,9 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
    - `decklatam_training_guide_v1` → Guía de capacitación activa (`TrainingGuideRecord`).
    - `decklatam_theme_v1` → Preferencia de tema (`"light"` | `"dark"`).
 
-3. **Compatibilidad del servidor (`server.ts`):**
-   - El servidor corre en el puerto `3000` (`PORT` env opcional) montando `vite.middlewares` en desarrollo (`npm run dev`) y sirviendo `dist/` en producción (`NODE_ENV=production node server.ts`).
+3. **Compatibilidad del servidor (`server.ts`) y GitHub Pages (`vite.config.ts`):**
+   - El servidor corre en el puerto `3000` (`PORT` env opcional) montando `vite.middlewares` en desarrollo (`npm run dev`) y sirviendo `dist/` tanto en `/` como en `/zent` en producción (`NODE_ENV=production node server.ts`).
+   - En `vite.config.ts`, `base` usa `process.env.VITE_BASE_PATH || (command === 'build' ? '/zent/' : '/')` para que los builds estáticos funcionen en GitHub Pages (`/zent/`) sin romper `npm run dev` en `/`, y copia `dist/index.html` a `dist/404.html`.
    - **Usa sintaxis TypeScript borrable (erasable TS)** en `server.ts` para que Node 22+ pueda ejecutarlo directamente con `node server.ts` sin transpilación previa. No usar `enum`, *parameter properties* ni *namespaces* en `server.ts`.
 
 4. **Tailwind CSS v4 y Modo Oscuro:**
@@ -46,6 +47,8 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 
 ```text
 ├── package.json                      # Versión semántica (1.0.0) y scripts dev/build/lint/start
+├── vite.config.ts                    # Base '/zent/' para GitHub Pages en build y copia de 404.html
+├── .github/workflows/deploy.yml      # GitHub Actions para compilar y publicar en GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000, erasable TS)
 ├── index.html                        # Título "Zent — Tu discurso, en foco", meta tags y Google Fonts
 ├── README.md                         # Documentación ejecutiva del sistema
