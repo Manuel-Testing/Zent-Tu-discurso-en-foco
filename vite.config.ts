@@ -47,6 +47,8 @@ export default defineConfig(({command}) => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // Permitir previews del sandbox (Arena/e2b.app) además de localhost en desarrollo.
+      allowedHosts: ['.e2b.app', 'localhost'],
     },
   };
 });
