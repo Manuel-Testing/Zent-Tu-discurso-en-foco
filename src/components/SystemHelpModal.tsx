@@ -62,8 +62,8 @@ export function SystemHelpModal({ open, onClose }: SystemHelpModalProps) {
           <p>
             <strong>Zent</strong> reúne en un solo espacio tus{' '}
             <strong>presentaciones comerciales B2B de 12 láminas</strong> y las{' '}
-            <strong>guías prácticas de capacitación</strong> para tus clientes o equipo, con el
-            ejemplo completo de <strong>CatastraVE</strong> listo para usar.
+            <strong>guías prácticas de capacitación</strong> para tus clientes o equipo, con
+            generadores locales listos para usar sin claves externas.
           </p>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

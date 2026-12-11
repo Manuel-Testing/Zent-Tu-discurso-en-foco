@@ -19,16 +19,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DropdownMenu } from './components/DropdownMenu';
 import { GuideSubView, Sidebar, WorkspaceTab } from './components/Sidebar';
 import { SlideCanvas } from './components/SlideCanvas';
-import {
-  CATASTRAVE_BRIEF,
-  CATASTRAVE_DECK,
-  SLIDE_STRUCTURE_META,
-} from './data/catastraExample';
-import {
-  CATASTRAVE_GUIDE_BRIEF,
-  CATASTRAVE_GUIDE_MARKDOWN,
-} from './data/catastraGuideExample';
-import { EMPTY_GUIDE_BRIEF } from './data/guideDefaults';
+import { EMPTY_DECK, EMPTY_GUIDE_BRIEF, EMPTY_PRODUCT_BRIEF } from './data/defaults';
+import { SLIDE_STRUCTURE_META } from './data/slideStructure';
 import {
   PresentationDeck,
   ProductBrief,
@@ -70,14 +62,6 @@ const STORAGE_KEY = 'decklatam_saved_decks_v1';
 const GUIDE_STORAGE_KEY = 'decklatam_training_guide_v1';
 const THEME_STORAGE_KEY = 'decklatam_theme_v1';
 
-const DEFAULT_RECORD: SavedDeckRecord = {
-  id: 'catastrave-demo',
-  createdAt: '2026-12-01T12:00:00.000Z',
-  updatedAt: '2026-12-01T12:00:00.000Z',
-  brief: CATASTRAVE_BRIEF,
-  deck: CATASTRAVE_DECK,
-};
-
 interface GuideContent {
   brief: TrainingGuideBrief;
   markdown: string;
@@ -86,13 +70,13 @@ interface GuideContent {
 function loadSavedRecords(): SavedDeckRecord[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [DEFAULT_RECORD];
+    if (!raw) return [];
     const parsed = JSON.parse(raw) as SavedDeckRecord[];
     // Una lista vacía es válida: el usuario eliminó todas sus presentaciones.
     if (Array.isArray(parsed)) return parsed;
-    return [DEFAULT_RECORD];
+    return [];
   } catch {
-    return [DEFAULT_RECORD];
+    return [];
   }
 }
 
@@ -105,18 +89,14 @@ function loadGuideState(): GuideContent | null {
         markdown?: string;
         deleted?: boolean;
       } | null;
-      if (parsed && parsed.deleted === true) return null;
       if (parsed && parsed.brief && typeof parsed.markdown === 'string') {
         return { brief: parsed.brief, markdown: parsed.markdown };
       }
     }
   } catch {
-    // Fallback to preset
+    // Sin guía guardada
   }
-  return {
-    brief: CATASTRAVE_GUIDE_BRIEF,
-    markdown: CATASTRAVE_GUIDE_MARKDOWN,
-  };
+  return null;
 }
 
 export default function App() {
@@ -172,12 +152,12 @@ export default function App() {
   }, []);
 
   const activeRecord = useMemo(
-    () => records.find((r) => r.id === activeId) || records[0] || DEFAULT_RECORD,
+    () => records.find((r) => r.id === activeId) || records[0] || null,
     [records, activeId]
   );
 
-  const activeDeck = activeRecord.deck;
-  const activeBrief = activeRecord.brief;
+  const activeDeck = activeRecord?.deck ?? EMPTY_DECK;
+  const activeBrief = activeRecord?.brief ?? EMPTY_PRODUCT_BRIEF;
   const currentSlide =
     activeDeck.slides.find((s) => s.order === currentOrder) || activeDeck.slides[0];
 
@@ -306,19 +286,6 @@ export default function App() {
     }
   };
 
-  const handleLoadExampleDeck = () => {
-    const example: SavedDeckRecord = {
-      ...DEFAULT_RECORD,
-      id: `catastrave-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    setRecords((prev) => [example, ...prev]);
-    setActiveId(example.id);
-    setCurrentOrder(1);
-    setActiveTab('presentacion');
-  };
-
   const handleDeleteGuide = () => {
     setGuideState(null);
     setGuideSubView('reader');
@@ -330,14 +297,6 @@ export default function App() {
       markdown: '',
     });
     setGuideSubView('brief');
-  };
-
-  const handleRestoreExampleGuide = () => {
-    setGuideState({
-      brief: CATASTRAVE_GUIDE_BRIEF,
-      markdown: CATASTRAVE_GUIDE_MARKDOWN,
-    });
-    setGuideSubView('reader');
   };
 
   // Con la biblioteca vacía, las vistas que dependen de un deck activo no aplican.
@@ -658,8 +617,7 @@ export default function App() {
                     No tienes una guía de capacitación
                   </h2>
                   <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-                    Puedes crear una nueva desde un brief operativo o cargar el ejemplo de
-                    CatastraVE para retomar la guía precargada.
+                    Puedes crear una nueva desde un brief operativo en pocos minutos.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -670,13 +628,6 @@ export default function App() {
                   >
                     <BookOpen className="h-3.5 w-3.5" />
                     Crear desde Brief
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRestoreExampleGuide}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                  >
-                    Cargar ejemplo CatastraVE
                   </button>
                 </div>
               </div>
@@ -716,7 +667,6 @@ export default function App() {
               onSelectRecord={handleSelectRecord}
               onDeleteRecord={handleDeleteRecord}
               onCreateNew={() => setActiveTab('brief')}
-              onLoadExample={handleLoadExampleDeck}
             />
           )}
           </Suspense>

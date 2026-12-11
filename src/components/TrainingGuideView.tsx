@@ -10,12 +10,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ReactNode, useMemo, useState } from 'react';
-import {
-  CATASTRAVE_GUIDE_BRIEF,
-  CATASTRAVE_GUIDE_MARKDOWN,
-} from '../data/catastraGuideExample';
 import { TrainingGuideBrief } from '../types';
-import { EMPTY_GUIDE_BRIEF } from '../data/guideDefaults';
+import { EMPTY_GUIDE_BRIEF } from '../data/defaults';
 import {
   generateLocalTrainingGuide,
   parseRawGuideBriefText,
@@ -517,13 +513,6 @@ export function TrainingGuideView({
     setBrief({ ...brief, [field]: brief[field].filter((_, i) => i !== index) });
   };
 
-  const handleLoadCatastraPreset = () => {
-    setBrief(JSON.parse(JSON.stringify(CATASTRAVE_GUIDE_BRIEF)) as TrainingGuideBrief);
-    setMarkdown(CATASTRAVE_GUIDE_MARKDOWN);
-    onUpdateGuide(CATASTRAVE_GUIDE_MARKDOWN, CATASTRAVE_GUIDE_BRIEF);
-    setErrorMessage(null);
-  };
-
   const handleDeleteGuide = () => {
     setConfirmDeleteOpen(false);
     setBrief(JSON.parse(JSON.stringify(EMPTY_GUIDE_BRIEF)) as TrainingGuideBrief);
@@ -736,14 +725,6 @@ export function TrainingGuideView({
                   Pegar texto
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleLoadCatastraPreset}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap shrink-0"
-              >
-                Ejemplo CatastraVE
-              </button>
 
               <button
                 type="button"

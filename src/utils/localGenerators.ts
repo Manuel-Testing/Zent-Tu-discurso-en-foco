@@ -1,8 +1,3 @@
-import { CATASTRAVE_BRIEF, CATASTRAVE_DECK } from '../data/catastraExample';
-import {
-  CATASTRAVE_GUIDE_BRIEF,
-  CATASTRAVE_GUIDE_MARKDOWN,
-} from '../data/catastraGuideExample';
 import {
   ComparisonRow,
   PresentationDeck,
@@ -100,14 +95,6 @@ export function parseRawBriefText(raw: string): ProductBrief {
 }
 
 export function generateLocalPresentationDeck(brief: ProductBrief): PresentationDeck {
-  // Exact match for CatastraVE preset when unchanged
-  if (
-    brief.productName.trim().toLowerCase() === CATASTRAVE_BRIEF.productName.toLowerCase() &&
-    brief.description.trim() === CATASTRAVE_BRIEF.description.trim()
-  ) {
-    return JSON.parse(JSON.stringify(CATASTRAVE_DECK)) as PresentationDeck;
-  }
-
   const product = brief.productName.trim() || '[PENDIENTE: Nombre del producto]';
   const description = brief.description.trim() || '[PENDIENTE: Descripción del producto]';
   const audience = brief.targetAudience.trim() || '[PENDIENTE: Audiencia objetivo]';
@@ -398,13 +385,6 @@ export function parseRawGuideBriefText(raw: string): TrainingGuideBrief {
 }
 
 export function generateLocalTrainingGuide(brief: TrainingGuideBrief): string {
-  if (
-    brief.productName.trim().toLowerCase() === CATASTRAVE_GUIDE_BRIEF.productName.toLowerCase() &&
-    brief.shortDescription.trim() === CATASTRAVE_GUIDE_BRIEF.shortDescription.trim()
-  ) {
-    return CATASTRAVE_GUIDE_MARKDOWN;
-  }
-
   const product = brief.productName.trim() || '[PENDIENTE: Nombre del producto]';
   const desc =
     brief.shortDescription.trim() ||

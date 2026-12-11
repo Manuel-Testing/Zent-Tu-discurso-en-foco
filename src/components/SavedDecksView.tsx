@@ -1,4 +1,4 @@
-import { ArrowUpRight, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -9,7 +9,6 @@ interface SavedDecksViewProps {
   onSelectRecord: (record: SavedDeckRecord) => void;
   onDeleteRecord: (id: string) => void;
   onCreateNew: () => void;
-  onLoadExample: () => void;
 }
 
 export function SavedDecksView({
@@ -18,7 +17,6 @@ export function SavedDecksView({
   onSelectRecord,
   onDeleteRecord,
   onCreateNew,
-  onLoadExample,
 }: SavedDecksViewProps) {
   const [pendingDelete, setPendingDelete] = useState<SavedDeckRecord | null>(null);
 
@@ -49,26 +47,16 @@ export function SavedDecksView({
             No tienes presentaciones guardadas todavía
           </div>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Crea un brief nuevo o carga el ejemplo de CatastraVE para armar tus primeras 12 slides.
+            Crea un brief nuevo para armar tus primeras 12 slides.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={onCreateNew}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Crear presentación
-            </button>
-            <button
-              type="button"
-              onClick={onLoadExample}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Cargar ejemplo CatastraVE
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onCreateNew}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Crear presentación
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
