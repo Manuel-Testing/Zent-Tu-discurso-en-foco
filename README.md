@@ -18,8 +18,6 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
    - Reglas automáticas de calidad: no inventa datos (marca lo faltante como `[PENDIENTE]`), evita jerga técnica innecesaria y valida la longitud de los títulos.
 2. **Genera manuales de usuario sin tecnicismos (Guías de Capacitación):**
    Convierte el *brief* operativo de un producto en una guía clara y empática para cualquier persona de 20 a 70 años, dividida por roles (Sección A y Sección B), con pasos físicos exactos (`🎯 Objetivo`, `📋 Pasos`, `💡 Consejo`, `⚠️ Importante`, `✅ Confirmación`), preguntas frecuentes en acordeón, glosario simple y soporte.
-3. **Incluye el caso completo de CatastraVE precargado:**
-   Desde el primer ingreso muestra tanto la presentación comercial de 12 slides como la guía de uso para Broker y Asesor listas para presentar o adaptar.
 
 ---
 
@@ -33,7 +31,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
   - **Modo Presentar (Pantalla Completa)** con navegación por teclado (`←`, `→`, `Esc`) y notas opcionales en vivo.
 - **Editor de Brief (Presentaciones y Guías):**
   - Modo **Formulario guiado** o **Pegar texto** directo desde WhatsApp/correo/documento.
-  - Botón para cargar el ejemplo de **CatastraVE** o limpiar para un cliente nuevo.
+  - Botón para **limpiar el formulario** y empezar de cero con un cliente nuevo.
 - **Salida JSON y Guion Markdown:**
   - Vista de **JSON estricto** lista para copiar o descargar como archivo `.json`.
   - **Editor directo de JSON** con validación de sintaxis para aplicar cambios al instante.
@@ -48,8 +46,8 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
   - Interruptor único de **Tema Claro/Oscuro** en la barra superior con persistencia automática.
 - **Eliminación de presentaciones y guías:**
   - Botones de eliminar con **confirmación** en la Biblioteca de presentaciones y en la barra de herramientas de la Guía de Capacitación.
-  - La biblioteca puede quedar **vacía** (sin restaurar nada automáticamente), con opciones para crear una nueva o cargar el ejemplo de CatastraVE.
-  - La guía eliminada deja un **estado vacío** desde donde puedes crear una nueva desde brief o recuperar el ejemplo precargado.
+  - La biblioteca puede quedar **vacía** (sin restaurar nada automáticamente), con opción para crear una nueva presentación.
+  - La guía eliminada deja un **estado vacío** desde donde puedes crear una nueva desde brief.
 
 ---
 
@@ -69,9 +67,8 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
     ├── index.css                     # Estilos Tailwind v4, modo oscuro y estilos de impresión PDF
     ├── types.ts                      # Contratos de datos para Briefs, Slides y Guías
     ├── data/
-    │   ├── catastraExample.ts        # Brief y presentación de 12 slides de CatastraVE
-    │   ├── catastraGuideExample.ts   # Brief y manual paso a paso de CatastraVE
-    │   └── guideDefaults.ts          # Brief vacío para guías nuevas
+    │   ├── slideStructure.ts         # Estructura fija de las 12 slides (SLIDE_STRUCTURE_META)
+    │   └── defaults.ts               # Plantillas vacías: brief comercial, guía y deck
     ├── utils/
     │   ├── localGenerators.ts        # Generadores locales de presentaciones (12 slides) y guías (Markdown)
     │   └── deckValidation.ts         # Auditoría de reglas ([PENDIENTE], jerga, palabras) y exportadores

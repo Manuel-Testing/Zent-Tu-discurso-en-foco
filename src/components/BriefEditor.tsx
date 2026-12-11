@@ -1,6 +1,6 @@
 import { FileText, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { CATASTRAVE_BRIEF } from '../data/catastraExample';
+import { EMPTY_PRODUCT_BRIEF } from '../data/defaults';
 import { PresentationDeck, PresentationTone, ProductBrief } from '../types';
 import {
   generateLocalPresentationDeck,
@@ -11,23 +11,6 @@ interface BriefEditorProps {
   initialBrief: ProductBrief;
   onDeckGenerated: (deck: PresentationDeck, brief: ProductBrief) => void;
 }
-
-const EMPTY_BRIEF: ProductBrief = {
-  productName: '',
-  description: '',
-  targetAudience: '',
-  tone: 'conversacional',
-  painPoints: ['', '', ''],
-  features: ['', '', ''],
-  pricing: '',
-  objections: ['', ''],
-  differentiators: ['', ''],
-  cta: '',
-  hasLiveDemo: true,
-  hasRealScreenshots: false,
-  screenshotsDescription: '',
-  allowTechnicalJargon: false,
-};
 
 export function BriefEditor({ initialBrief, onDeckGenerated }: BriefEditorProps) {
   const [brief, setBrief] = useState<ProductBrief>(initialBrief);
@@ -57,14 +40,8 @@ export function BriefEditor({ initialBrief, onDeckGenerated }: BriefEditorProps)
     setBrief({ ...brief, [field]: brief[field].filter((_, i) => i !== index) });
   };
 
-  const handleLoadCatastra = () => {
-    setBrief(JSON.parse(JSON.stringify(CATASTRAVE_BRIEF)) as ProductBrief);
-    setMode('form');
-    setErrorMessage(null);
-  };
-
   const handleReset = () => {
-    setBrief(JSON.parse(JSON.stringify(EMPTY_BRIEF)) as ProductBrief);
+    setBrief(JSON.parse(JSON.stringify(EMPTY_PRODUCT_BRIEF)) as ProductBrief);
     setRawBriefText('');
     setErrorMessage(null);
   };
@@ -132,14 +109,6 @@ export function BriefEditor({ initialBrief, onDeckGenerated }: BriefEditorProps)
 
           <button
             type="button"
-            onClick={handleLoadCatastra}
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
-          >
-            Ejemplo CatastraVE
-          </button>
-
-          <button
-            type="button"
             onClick={handleReset}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
           >
@@ -187,7 +156,7 @@ export function BriefEditor({ initialBrief, onDeckGenerated }: BriefEditorProps)
                 type="text"
                 value={brief.productName}
                 onChange={(e) => setBrief({ ...brief, productName: e.target.value })}
-                placeholder="Ej. CatastraVE"
+                placeholder="Ej. Mi Producto"
                 className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-700 focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
               />
             </div>

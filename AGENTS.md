@@ -18,7 +18,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 2. **Persistencia en `localStorage` (claves congeladas):**
    Para no romper presentaciones o guías guardadas por el usuario en su navegador, **no renombres** estas claves:
    - `decklatam_saved_decks_v1` → Biblioteca de presentaciones (`SavedDeckRecord[]`). Una lista vacía `[]` es válida (el usuario eliminó todas) y debe persistir así.
-   - `decklatam_training_guide_v1` → Guía de capacitación activa (`{ brief, markdown }`). El valor `{ deleted: true }` marca que el usuario eliminó la guía: al recargar debe mostrarse el estado vacío (crear desde brief o cargar ejemplo), **no** restaurar el ejemplo automáticamente.
+   - `decklatam_training_guide_v1` → Guía de capacitación activa (`{ brief, markdown }`). El valor `{ deleted: true }` marca que el usuario eliminó la guía: al recargar debe mostrarse el estado vacío (crear desde brief), **no** restaurar contenido automáticamente.
    - `decklatam_theme_v1` → Preferencia de tema (`"light"` | `"dark"`).
 
    **Eliminación de documentos:** presentaciones y guías se eliminan desde la Biblioteca (`SavedDecksView`) y la barra de herramientas de la guía (`TrainingGuideView`) respectivamente, siempre tras confirmar con `ConfirmDialog.tsx`. Si se eliminan todas las presentaciones, la app redirige a la Biblioteca y oculta las vistas dependientes del deck (`Presentar`, slides, JSON).
@@ -62,9 +62,8 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     ├── types.ts                      # Contratos TS: ProductBrief, PresentationDeck, SlideData, TrainingGuide*
     ├── App.tsx                       # Shell LMS/Notion: Sidebar, Topbar, buscador global, vistas (lazy/Suspense) y botón '?'
     ├── data/
-    │   ├── catastraExample.ts        # SLIDE_STRUCTURE_META, CATASTRAVE_BRIEF y CATASTRAVE_DECK (12 slides)
-    │   ├── catastraGuideExample.ts   # CATASTRAVE_GUIDE_BRIEF y CATASTRAVE_GUIDE_MARKDOWN (8 secciones)
-    │   └── guideDefaults.ts          # EMPTY_GUIDE_BRIEF reutilizable (guías nuevas y "Limpiar")
+    │   ├── slideStructure.ts         # SLIDE_STRUCTURE_META: estructura fija de las 12 slides
+    │   └── defaults.ts               # Plantillas vacías: EMPTY_GUIDE_BRIEF, EMPTY_PRODUCT_BRIEF y EMPTY_DECK
     ├── utils/
     │   ├── localGenerators.ts        # Parsers y generadores locales deterministas (slides + guías MD)
     │   └── deckValidation.ts         # auditDeck(), toStrictOutputJson() y toMarkdownScript()

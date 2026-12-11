@@ -13,7 +13,7 @@ Plataforma completa lista para operar sin conexión a APIs externas ni claves de
 - **Generadores locales sin API:** creación de presentaciones y guías a partir de formularios guiados o pegado de texto libre.
 - **Auditoría y JSON editable:** validación automática de `[PENDIENTE]`, límite de palabras y jerga técnica; editor directo de JSON estricto y exportador a Guion Markdown.
 - **Módulo de Guías de Capacitación:** lector limpio para edades 20–70, índice lateral único, cajas de alerta (`💡`, `⚠️`, `✅`, `🎯`), acordeones interactivos para FAQ/Glosario, editor Markdown y exportación a PDF lista para imprimir.
-- **Biblioteca y UX:** guardado automático en `localStorage`, buscador global, modo claro/oscuro, limpieza de botones duplicados, botón flotante `?` con guía práctica del sistema y caso precargado de **CatastraVE**.
+- **Biblioteca y UX:** guardado automático en `localStorage`, buscador global, modo claro/oscuro, limpieza de botones duplicados y botón flotante `?` con guía práctica del sistema.
 
 ---
 
@@ -22,7 +22,6 @@ Plataforma completa lista para operar sin conexión a APIs externas ni claves de
 Objetivo: fortalecer la entrega visual al cliente final con activos propios y exportación directa del deck.
 - **Exportar Presentación (12 Slides) a PDF apaisado:** vista de impresión dedicada donde cada slide ocupa exactamente una página horizontal 16:9 (opcionalmente con o sin notas del presentador).
 - **Activos visuales propios por cliente:** carga local de logotipo e imágenes reales (screenshots del producto) para incrustar en Slide 1 (Portada), Slide 4 (Demo) y Slide 8 (Prueba Social).
-- **Restaurar datos base:** acción segura en Biblioteca/Guía para restablecer el ejemplo de CatastraVE sin borrar otras presentaciones guardadas.
 
 ---
 

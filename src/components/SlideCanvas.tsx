@@ -1,6 +1,6 @@
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { SLIDE_STRUCTURE_META } from '../data/catastraExample';
+import { SLIDE_STRUCTURE_META } from '../data/slideStructure';
 import { SlideData } from '../types';
 import { SlideVisualMockup } from './SlideVisualMockup';
 
