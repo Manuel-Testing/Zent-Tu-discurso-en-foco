@@ -79,6 +79,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario, editor MD e impresión PDF
         ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/eliminar)
         ├── ConfirmDialog.tsx         # Modal reutilizable de confirmación para acciones destructivas
+        ├── ErrorBoundary.tsx         # Red de seguridad global: errores de ejecución → mensaje claro (nunca pantalla en blanco)
         └── SystemHelpModal.tsx       # Modal de guía práctica accionado por el botón flotante '?'
 ```
 
@@ -124,6 +125,8 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 ## 4. Comandos de Verificación Obligatorios
 
 Antes de cerrar cualquier cambio en el código fuente:
+
+> **Importante:** `tsconfig.json` tiene `"strict": true`. Accesos a valores potencialmente nulos (p. ej. `activeRecord.id` cuando `activeRecord` puede ser `null`) **fallan el lint** — no los elijas con `!` sin verificar; usa optional chaining (`?.`) o guards. La app también está envuelta en `ErrorBoundary` (nunca debe mostrarse una pantalla en blanco).
 
 ```bash
 npm run lint     # Ejecuta tsc --noEmit (verificación estricta de tipos)
