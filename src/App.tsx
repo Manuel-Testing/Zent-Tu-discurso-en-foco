@@ -239,6 +239,7 @@ export default function App() {
   }, [guideState]);
 
   const handleUpdateSlide = (updatedSlide: SlideData) => {
+    if (!activeRecord) return;
     const updatedSlides = activeDeck.slides.map((s) =>
       s.order === updatedSlide.order ? updatedSlide : s
     );
@@ -331,7 +332,7 @@ export default function App() {
         onSelectTab={setActiveTab}
         onSelectGuideSubView={setGuideSubView}
         records={records}
-        activeDeckId={activeRecord.id}
+        activeDeckId={activeRecord?.id ?? ''}
         onSelectDeck={handleSelectRecord}
         guideProductName={guideState?.brief.productName}
       />
@@ -516,7 +517,7 @@ export default function App() {
               {/* Animated 16:9 Slide Canvas */}
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={`${activeRecord.id}-${currentSlide.order}`}
+                  key={`${activeRecord?.id ?? 'none'}-${currentSlide.order}`}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
@@ -649,6 +650,7 @@ export default function App() {
                 setActiveTab('presentacion');
               }}
               onUpdateDeck={(updatedDeck) => {
+                if (!activeRecord) return;
                 setRecords((prev) =>
                   prev.map((rec) =>
                     rec.id === activeRecord.id
@@ -663,7 +665,7 @@ export default function App() {
           {activeTab === 'guardadas' && (
             <SavedDecksView
               records={records}
-              activeId={activeRecord.id}
+              activeId={activeRecord?.id ?? ''}
               onSelectRecord={handleSelectRecord}
               onDeleteRecord={handleDeleteRecord}
               onCreateNew={() => setActiveTab('brief')}
