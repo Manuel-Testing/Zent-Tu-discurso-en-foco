@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -23,7 +24,7 @@ import { SavedDecksView } from './components/SavedDecksView';
 import { GuideSubView, Sidebar, WorkspaceTab } from './components/Sidebar';
 import { SlideCanvas } from './components/SlideCanvas';
 import { SystemHelpModal } from './components/SystemHelpModal';
-import { TrainingGuideView } from './components/TrainingGuideView';
+import { EMPTY_GUIDE_BRIEF, TrainingGuideView } from './components/TrainingGuideView';
 import {
   CATASTRAVE_BRIEF,
   CATASTRAVE_DECK,
@@ -54,21 +55,50 @@ const DEFAULT_RECORD: SavedDeckRecord = {
   deck: CATASTRAVE_DECK,
 };
 
+interface GuideContent {
+  brief: TrainingGuideBrief;
+  markdown: string;
+}
+
 function loadSavedRecords(): SavedDeckRecord[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [DEFAULT_RECORD];
     const parsed = JSON.parse(raw) as SavedDeckRecord[];
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    // Una lista vacía es válida: el usuario eliminó todas sus presentaciones.
+    if (Array.isArray(parsed)) return parsed;
     return [DEFAULT_RECORD];
   } catch {
     return [DEFAULT_RECORD];
   }
 }
 
+function loadGuideState(): GuideContent | null {
+  try {
+    const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as {
+        brief?: TrainingGuideBrief;
+        markdown?: string;
+        deleted?: boolean;
+      } | null;
+      if (parsed && parsed.deleted === true) return null;
+      if (parsed && parsed.brief && typeof parsed.markdown === 'string') {
+        return { brief: parsed.brief, markdown: parsed.markdown };
+      }
+    }
+  } catch {
+    // Fallback to preset
+  }
+  return {
+    brief: CATASTRAVE_GUIDE_BRIEF,
+    markdown: CATASTRAVE_GUIDE_MARKDOWN,
+  };
+}
+
 export default function App() {
   const [records, setRecords] = useState<SavedDeckRecord[]>(loadSavedRecords);
-  const [activeId, setActiveId] = useState<string>(() => loadSavedRecords()[0].id);
+  const [activeId, setActiveId] = useState<string>(() => loadSavedRecords()[0]?.id ?? '');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('presentacion');
   const [guideSubView, setGuideSubView] = useState<GuideSubView>('reader');
   const [currentOrder, setCurrentOrder] = useState<number>(1);
@@ -92,26 +122,7 @@ export default function App() {
     return 'light';
   });
 
-  const [guideState, setGuideState] = useState<{
-    brief: TrainingGuideBrief;
-    markdown: string;
-  }>(() => {
-    try {
-      const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { brief?: TrainingGuideBrief; markdown?: string };
-        if (parsed.brief && parsed.markdown) {
-          return { brief: parsed.brief, markdown: parsed.markdown };
-        }
-      }
-    } catch {
-      // Fallback to preset
-    }
-    return {
-      brief: CATASTRAVE_GUIDE_BRIEF,
-      markdown: CATASTRAVE_GUIDE_MARKDOWN,
-    };
-  });
+  const [guideState, setGuideState] = useState<GuideContent | null>(loadGuideState);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -170,32 +181,37 @@ export default function App() {
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    const slideMatches = activeDeck.slides
-      .filter((s) => {
-        const text = `${s.title} ${s.subtitle} ${s.bullets.join(' ')} ${s.presenter_notes}`.toLowerCase();
-        return text.includes(q);
-      })
-      .slice(0, 5)
-      .map((s) => ({
-        kind: 'slide' as const,
-        order: s.order,
-        title: `Slide ${String(s.order).padStart(2, '0')}: ${s.title}`,
-        subtitle: s.subtitle,
-      }));
+    const slideMatches =
+      records.length === 0
+        ? []
+        : activeDeck.slides
+            .filter((s) => {
+              const text = `${s.title} ${s.subtitle} ${s.bullets.join(' ')} ${s.presenter_notes}`.toLowerCase();
+              return text.includes(q);
+            })
+            .slice(0, 5)
+            .map((s) => ({
+              kind: 'slide' as const,
+              order: s.order,
+              title: `Slide ${String(s.order).padStart(2, '0')}: ${s.title}`,
+              subtitle: s.subtitle,
+            }));
 
-    const guideLines = guideState.markdown
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => (l.startsWith('## ') || l.startsWith('### ')) && l.toLowerCase().includes(q))
-      .slice(0, 3)
-      .map((l) => ({
-        kind: 'guide' as const,
-        title: l.replace(/^#+\s*/, ''),
-        subtitle: `Guía de ${guideState.brief.productName}`,
-      }));
+    const guideLines = guideState
+      ? guideState.markdown
+          .split('\n')
+          .map((l) => l.trim())
+          .filter((l) => (l.startsWith('## ') || l.startsWith('### ')) && l.toLowerCase().includes(q))
+          .slice(0, 3)
+          .map((l) => ({
+            kind: 'guide' as const,
+            title: l.replace(/^#+\s*/, ''),
+            subtitle: `Guía de ${guideState.brief.productName}`,
+          }))
+      : [];
 
     return [...slideMatches, ...guideLines];
-  }, [searchQuery, activeDeck.slides, guideState]);
+  }, [searchQuery, activeDeck.slides, guideState, records.length]);
 
   useEffect(() => {
     try {
@@ -207,7 +223,13 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(guideState));
+      // Una guía sin contenido se persiste como eliminada para que el estado
+      // vacío sobreviva a recargas del navegador.
+      const payload =
+        guideState && guideState.markdown.trim() !== ''
+          ? guideState
+          : { deleted: true };
+      localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
@@ -253,22 +275,62 @@ export default function App() {
   };
 
   const handleDeleteRecord = (id: string) => {
-    setRecords((prev) => {
-      const next = prev.filter((r) => r.id !== id);
-      if (next.length === 0) return [DEFAULT_RECORD];
-      if (activeId === id) {
-        setActiveId(next[0].id);
-        setCurrentOrder(1);
-      }
-      return next;
-    });
+    const next = records.filter((r) => r.id !== id);
+    setRecords(next);
+    if (activeId === id) {
+      setActiveId(next[0]?.id ?? '');
+      setCurrentOrder(1);
+    }
   };
+
+  const handleLoadExampleDeck = () => {
+    const example: SavedDeckRecord = {
+      ...DEFAULT_RECORD,
+      id: `catastrave-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    setRecords((prev) => [example, ...prev]);
+    setActiveId(example.id);
+    setCurrentOrder(1);
+    setActiveTab('presentacion');
+  };
+
+  const handleDeleteGuide = () => {
+    setGuideState(null);
+    setGuideSubView('reader');
+  };
+
+  const handleCreateGuideFromBrief = () => {
+    setGuideState({
+      brief: JSON.parse(JSON.stringify(EMPTY_GUIDE_BRIEF)) as TrainingGuideBrief,
+      markdown: '',
+    });
+    setGuideSubView('brief');
+  };
+
+  const handleRestoreExampleGuide = () => {
+    setGuideState({
+      brief: CATASTRAVE_GUIDE_BRIEF,
+      markdown: CATASTRAVE_GUIDE_MARKDOWN,
+    });
+    setGuideSubView('reader');
+  };
+
+  // Con la biblioteca vacía, las vistas que dependen de un deck activo no aplican.
+  useEffect(() => {
+    if (records.length === 0 && (activeTab === 'presentacion' || activeTab === 'json')) {
+      setActiveTab('guardadas');
+    }
+  }, [records.length, activeTab]);
 
   const currentSectionTitle =
     activeTab === 'presentacion'
       ? `${activeDeck.presentation.product} / Presentación`
       : activeTab === 'guia'
-        ? `${guideState.brief.productName} / Guía de Uso`
+        ? guideState
+          ? `${guideState.brief.productName} / Guía de Uso`
+          : 'Guía de Capacitación'
         : activeTab === 'brief'
           ? 'Editor de Brief B2B'
           : activeTab === 'json'
@@ -289,7 +351,7 @@ export default function App() {
         records={records}
         activeDeckId={activeRecord.id}
         onSelectDeck={handleSelectRecord}
-        guideProductName={guideState.brief.productName}
+        guideProductName={guideState?.brief.productName}
       />
 
       {/* Right Main Column */}
@@ -396,14 +458,16 @@ export default function App() {
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsFullscreen(true)}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Play className="h-3.5 w-3.5" />
-                Presentar
-              </button>
+              {records.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreen(true)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  Presentar
+                </button>
+              )}
             </div>
           </div>
         </header>
@@ -549,16 +613,50 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'guia' && (
-            <TrainingGuideView
-              initialBrief={guideState.brief}
-              initialMarkdown={guideState.markdown}
-              subView={guideSubView}
-              onChangeSubView={setGuideSubView}
-              onUpdateGuide={(markdown, brief) => setGuideState({ markdown, brief })}
-              searchQuery={searchQuery}
-            />
-          )}
+          {activeTab === 'guia' &&
+            (guideState ? (
+              <TrainingGuideView
+                initialBrief={guideState.brief}
+                initialMarkdown={guideState.markdown}
+                subView={guideSubView}
+                onChangeSubView={setGuideSubView}
+                onUpdateGuide={(markdown, brief) => setGuideState({ markdown, brief })}
+                onDeleteGuide={handleDeleteGuide}
+                searchQuery={searchQuery}
+              />
+            ) : (
+              <div className="max-w-3xl mx-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center space-y-4">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+                  <BookOpen className="h-6 w-6 text-slate-500 dark:text-slate-400" />
+                </div>
+                <div>
+                  <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    No tienes una guía de capacitación
+                  </h2>
+                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                    Puedes crear una nueva desde un brief operativo o cargar el ejemplo de
+                    CatastraVE para retomar la guía precargada.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleCreateGuideFromBrief}
+                    className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Crear desde Brief
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRestoreExampleGuide}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    Cargar ejemplo CatastraVE
+                  </button>
+                </div>
+              </div>
+            ))}
 
           {activeTab === 'brief' && (
             <BriefEditor
@@ -594,6 +692,7 @@ export default function App() {
               onSelectRecord={handleSelectRecord}
               onDeleteRecord={handleDeleteRecord}
               onCreateNew={() => setActiveTab('brief')}
+              onLoadExample={handleLoadExampleDeck}
             />
           )}
         </main>

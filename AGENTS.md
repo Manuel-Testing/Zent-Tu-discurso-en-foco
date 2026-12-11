@@ -17,9 +17,11 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 
 2. **Persistencia en `localStorage` (claves congeladas):**
    Para no romper presentaciones o guías guardadas por el usuario en su navegador, **no renombres** estas claves:
-   - `decklatam_saved_decks_v1` → Biblioteca de presentaciones (`SavedDeckRecord[]`).
-   - `decklatam_training_guide_v1` → Guía de capacitación activa (`TrainingGuideRecord`).
+   - `decklatam_saved_decks_v1` → Biblioteca de presentaciones (`SavedDeckRecord[]`). Una lista vacía `[]` es válida (el usuario eliminó todas) y debe persistir así.
+   - `decklatam_training_guide_v1` → Guía de capacitación activa (`{ brief, markdown }`). El valor `{ deleted: true }` marca que el usuario eliminó la guía: al recargar debe mostrarse el estado vacío (crear desde brief o cargar ejemplo), **no** restaurar el ejemplo automáticamente.
    - `decklatam_theme_v1` → Preferencia de tema (`"light"` | `"dark"`).
+
+   **Eliminación de documentos:** presentaciones y guías se eliminan desde la Biblioteca (`SavedDecksView`) y la barra de herramientas de la guía (`TrainingGuideView`) respectivamente, siempre tras confirmar con `ConfirmDialog.tsx`. Si se eliminan todas las presentaciones, la app redirige a la Biblioteca y oculta las vistas dependientes del deck (`Presentar`, slides, JSON).
 
 3. **Compatibilidad del servidor (`server.ts`) y GitHub Pages (`vite.config.ts`):**
    - El servidor corre en el puerto `3000` (`PORT` env opcional) montando `vite.middlewares` en desarrollo (`npm run dev`) y sirviendo `dist/` tanto en `/` como en `/zent` en producción (`NODE_ENV=production node server.ts`).
@@ -74,7 +76,8 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── BriefEditor.tsx           # Formulario guiado + pegado de texto libre → generateLocalPresentationDeck
         ├── JsonExportView.tsx        # Visor/Editor JSON estricto, exportador Markdown y auditoría de reglas
         ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario, editor MD e impresión PDF
-        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas
+        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/eliminar)
+        ├── ConfirmDialog.tsx         # Modal reutilizable de confirmación para acciones destructivas
         └── SystemHelpModal.tsx       # Modal de guía práctica accionado por el botón flotante '?'
 ```
 
