@@ -1,0 +1,142 @@
+import { SlideData } from '../types';
+import { SLIDE_STRUCTURE_META } from '../data/slideStructure';
+import { renderTextWithPendingHighlight } from './SlideCanvas';
+import { SlideVisualMockup } from './SlideVisualMockup';
+
+export const SLIDE_DESIGN_WIDTH = 1280;
+export const SLIDE_DESIGN_HEIGHT = 720;
+
+interface PresentationSlideProps {
+  slide: SlideData;
+  productName: string;
+}
+
+/**
+ * Lámina optimizada para proyección, diseñada sobre un lienzo fijo de
+ * 1280×720 (16:9) que el modo presentación escala para llenar la pantalla.
+ * Tipografía grande y sin chrome de edición.
+ */
+export function PresentationSlide({ slide, productName }: PresentationSlideProps) {
+  const meta = SLIDE_STRUCTURE_META.find((m) => m.order === slide.order);
+  const safeProduct = productName || 'Tu Producto';
+  const isComparisonSlide =
+    slide.type === 'competencia' && slide.comparison_rows && slide.comparison_rows.length > 0;
+
+  return (
+    <div className="flex h-full w-full flex-col rounded-2xl bg-white text-slate-900 shadow-2xl ring-1 ring-black/10 dark:bg-slate-900 dark:text-white dark:ring-white/10">
+      {/* Cabecera mínima */}
+      <div className="flex items-center justify-between gap-6 px-12 pt-9 pb-4">
+        <div className="flex items-center gap-3 text-[15px]">
+          <span className="font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums">
+            {String(slide.order).padStart(2, '0')} / 12
+          </span>
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+            ·
+          </span>
+          <span className="font-semibold text-slate-700 dark:text-slate-200">
+            {meta?.label || slide.type}
+          </span>
+        </div>
+        <span className="text-[15px] font-medium text-slate-400 dark:text-slate-500">
+          {safeProduct}
+        </span>
+      </div>
+      <div className="mx-12 border-t border-slate-100 dark:border-slate-800" />
+
+      {/* Cuerpo */}
+      {isComparisonSlide ? (
+        <div className="flex flex-1 flex-col justify-center px-12 pb-10">
+          <h2 className="max-w-4xl font-display text-[44px] font-bold leading-[1.06] tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
+            {renderTextWithPendingHighlight(slide.title)}
+          </h2>
+          <p className="mt-3 text-[21px] leading-relaxed text-slate-600 dark:text-slate-300">
+            {renderTextWithPendingHighlight(slide.subtitle)}
+          </p>
+
+          <div className="mt-7 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 text-[15px] font-semibold text-slate-700 dark:text-slate-200">
+                  <th className="px-5 py-3.5">Criterio</th>
+                  <th className="px-5 py-3.5">Lo que haces hoy</th>
+                  <th className="px-5 py-3.5">Otras soluciones</th>
+                  <th className="px-5 py-3.5 text-blue-700 dark:text-blue-400">{safeProduct}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:text-slate-200">
+                {slide.comparison_rows!.map((row, idx) => (
+                  <tr key={idx} className="text-[16px]">
+                    <td className="px-5 py-3.5 font-semibold text-slate-900 dark:text-white">
+                      {row.criteria}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-400">
+                      {renderTextWithPendingHighlight(row.today)}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-600 dark:text-slate-400">
+                      {renderTextWithPendingHighlight(row.others)}
+                    </td>
+                    <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-slate-100 bg-blue-50/60 dark:bg-blue-950/30">
+                      {renderTextWithPendingHighlight(row.product)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div className="grid flex-1 grid-cols-12 items-stretch gap-10 px-12 pb-10 pt-6">
+          <div className="col-span-7 flex flex-col justify-center">
+            <h2 className="font-display text-[52px] font-bold leading-[1.04] tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
+              {renderTextWithPendingHighlight(slide.title)}
+            </h2>
+            <p className="mt-4 max-w-2xl text-[23px] leading-relaxed text-slate-600 dark:text-slate-300">
+              {renderTextWithPendingHighlight(slide.subtitle)}
+            </p>
+
+            {slide.type === 'objeciones' ? (
+              <div className="mt-7 space-y-3.5">
+                {slide.bullets.map((bullet, idx) => {
+                  const [question, answer] = bullet.split('→').map((s) => s.trim());
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 px-6 py-4"
+                    >
+                      <div className="text-[20px] font-semibold text-slate-900 dark:text-white">
+                        {renderTextWithPendingHighlight(question)}
+                      </div>
+                      {answer && (
+                        <div className="mt-1.5 text-[18px] leading-relaxed text-slate-600 dark:text-slate-300">
+                          {renderTextWithPendingHighlight(answer)}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <ul className="mt-7 space-y-4">
+                {slide.bullets.map((bullet, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-4 text-[20px] leading-relaxed text-slate-700 dark:text-slate-200"
+                  >
+                    <span className="mt-1 font-mono text-[16px] font-bold text-blue-700 dark:text-blue-400 tabular-nums shrink-0">
+                      {String(idx + 1).padStart(2, '0')}.
+                    </span>
+                    <span>{renderTextWithPendingHighlight(bullet)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="col-span-5 flex flex-col justify-center">
+            <SlideVisualMockup slide={slide} productName={safeProduct} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

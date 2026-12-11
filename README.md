@@ -28,7 +28,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
   - Selector desplegable para saltar a cualquier slide (`01` a `12`) y controles `Anterior / Siguiente`.
   - **Edición en línea** directa sobre cada slide (título, subtítulo, puntos clave, notas del presentador y referencia visual).
   - **Panel expandible** con guion conversacional del presentador y auditoría de reglas en tiempo real.
-  - **Modo Presentar (Pantalla Completa)** con navegación por teclado (`←`, `→`, `Esc`) y notas opcionales en vivo.
+  - **Modo Presentar (Pantalla Completa)** estilo proyector: la lámina 16:9 se escala para llenar toda la pantalla con tipografía grande y pantalla completa nativa del navegador. Navegación por teclado (`←`, `→`, `Espacio`, `Inicio`/`Fin`), clic y swipe; controles auto-ocultables, notas del presentador en cajón inferior (`N`), vista general de slides (`G`), cronómetro de reunión y barra de progreso.
 - **Editor de Brief (Presentaciones y Guías):**
   - Modo **Formulario guiado** o **Pegar texto** directo desde WhatsApp/correo/documento.
   - Botón para **limpiar el formulario** y empezar de cero con un cliente nuevo.
@@ -77,6 +77,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
         ├── DropdownMenu.tsx          # Selector desplegable reutilizable
         ├── SlideCanvas.tsx           # Lienzo 16:9 de cada slide y editor en línea
         ├── SlideVisualMockup.tsx     # Esquemas visuales adaptados a cada tipo de slide
+        ├── PresentationSlide.tsx     # Lámina de proyección 1280×720 (tipografía grande)
         ├── PresentationMode.tsx      # Proyector a pantalla completa con notas
         ├── BriefEditor.tsx           # Formulario y parser de brief comercial B2B
         ├── JsonExportView.tsx        # Visor/editor de JSON estricto, Markdown y auditoría
