@@ -70,9 +70,10 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     └── components/
         ├── Sidebar.tsx               # Menú lateral colapsable con acordeones (Presentaciones, Guías, Biblioteca)
         ├── DropdownMenu.tsx          # Selector desplegable accesible para saltar entre slides 01..12
-        ├── SlideCanvas.tsx           # Lienzo 16:9, tabla comparativa Slide 7, Q&A Slide 10, editor inline
+        ├── SlideCanvas.tsx           # Lienzo 16:9 del editor, tabla comparativa Slide 7, Q&A Slide 10, editor inline
         ├── SlideVisualMockup.tsx     # Esquemas visuales dedicados por número de slide (1..12)
-        ├── PresentationMode.tsx      # Modo proyector pantalla completa (flechas ←/→, Esc, notas)
+        ├── PresentationSlide.tsx     # Lámina de proyección 1280×720 con tipografía grande (sin chrome de edición)
+        ├── PresentationMode.tsx      # Modo proyector: slide escalado a pantalla, FS nativa, clic/swipe, notas, vista general, cronómetro
         ├── BriefEditor.tsx           # Formulario guiado + pegado de texto libre → generateLocalPresentationDeck
         ├── JsonExportView.tsx        # Visor/Editor JSON estricto, exportador Markdown y auditoría de reglas
         ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario, editor MD e impresión PDF

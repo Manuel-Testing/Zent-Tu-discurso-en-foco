@@ -8,10 +8,9 @@ interface SlideCanvasProps {
   slide: SlideData;
   productName: string;
   onUpdateSlide?: (updated: SlideData) => void;
-  fullscreen?: boolean;
 }
 
-function renderTextWithPendingHighlight(text: string) {
+export function renderTextWithPendingHighlight(text: string) {
   const parts = text.split(/(\[PENDIENTE[^\]]*\])/gi);
   return parts.map((part, idx) => {
     if (/^\[PENDIENTE[^\]]*\]$/i.test(part)) {
@@ -32,7 +31,6 @@ export function SlideCanvas({
   slide,
   productName,
   onUpdateSlide,
-  fullscreen = false,
 }: SlideCanvasProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<SlideData>(slide);
@@ -204,11 +202,7 @@ export function SlideCanvas({
   }
 
   return (
-    <div
-      className={`w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between transition-all duration-200 ${
-        fullscreen ? 'min-h-[540px] p-10 lg:p-12' : 'min-h-[430px] p-7 lg:p-9'
-      }`}
-    >
+    <div className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between transition-all duration-200 min-h-[430px] p-7 lg:p-9">
       {/* Top quiet metadata bar */}
       <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -223,7 +217,7 @@ export function SlideCanvas({
           <span>{productName}</span>
         </div>
 
-        {onUpdateSlide && !fullscreen && (
+        {onUpdateSlide && (
           <button
             type="button"
             onClick={startEditing}
@@ -239,11 +233,7 @@ export function SlideCanvas({
       {isComparisonSlide ? (
         <div className="my-6 space-y-6">
           <div className="max-w-3xl">
-            <h2
-              className={`font-display font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance] ${
-                fullscreen ? 'text-3xl lg:text-4xl' : 'text-2xl lg:text-3xl'
-              }`}
-            >
+            <h2 className="font-display font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance] text-2xl lg:text-3xl">
               {renderTextWithPendingHighlight(slide.title)}
             </h2>
             <p className="mt-2 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -288,11 +278,7 @@ export function SlideCanvas({
       ) : (
         <div className="my-6 grid grid-cols-1 gap-8 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <h2
-              className={`font-display font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance] ${
-                fullscreen ? 'text-3xl lg:text-4xl' : 'text-2xl lg:text-[2rem] leading-tight'
-              }`}
-            >
+            <h2 className="font-display font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance] text-2xl lg:text-[2rem] leading-tight">
               {renderTextWithPendingHighlight(slide.title)}
             </h2>
             <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
