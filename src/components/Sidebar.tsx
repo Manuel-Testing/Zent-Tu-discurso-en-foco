@@ -26,7 +26,7 @@ interface SidebarProps {
   records: SavedDeckRecord[];
   activeDeckId: string;
   onSelectDeck: (rec: SavedDeckRecord) => void;
-  guideProductName: string;
+  guideProductName?: string;
 }
 
 export function Sidebar({
@@ -202,7 +202,7 @@ export function Sidebar({
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  Guía de Uso · {guideProductName}
+                  {guideProductName ? `Guía de Uso · ${guideProductName}` : 'Guía de Uso'}
                 </button>
               </div>
             )}

@@ -20,6 +20,7 @@ import {
   parseRawGuideBriefText,
 } from '../utils/localGenerators';
 import { GuideSubView } from './Sidebar';
+import { ConfirmDialog } from './ConfirmDialog';
 
 interface TrainingGuideViewProps {
   initialBrief: TrainingGuideBrief;
@@ -27,10 +28,11 @@ interface TrainingGuideViewProps {
   subView?: GuideSubView;
   onChangeSubView?: (sub: GuideSubView) => void;
   onUpdateGuide: (markdown: string, brief: TrainingGuideBrief) => void;
+  onDeleteGuide?: () => void;
   searchQuery?: string;
 }
 
-const EMPTY_GUIDE_BRIEF: TrainingGuideBrief = {
+export const EMPTY_GUIDE_BRIEF: TrainingGuideBrief = {
   productName: '',
   shortDescription: '',
   role1Name: 'Administrador / Dueño',
@@ -447,6 +449,7 @@ export function TrainingGuideView({
   subView: controlledSubView,
   onChangeSubView,
   onUpdateGuide,
+  onDeleteGuide,
   searchQuery = '',
 }: TrainingGuideViewProps) {
   const [internalSubView, setInternalSubView] = useState<GuideSubView>('reader');
@@ -462,6 +465,7 @@ export function TrainingGuideView({
   const [markdown, setMarkdown] = useState(initialMarkdown);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const headings = useMemo(() => {
     return markdown
@@ -530,6 +534,16 @@ export function TrainingGuideView({
     setMarkdown(CATASTRAVE_GUIDE_MARKDOWN);
     onUpdateGuide(CATASTRAVE_GUIDE_MARKDOWN, CATASTRAVE_GUIDE_BRIEF);
     setErrorMessage(null);
+  };
+
+  const handleDeleteGuide = () => {
+    setConfirmDeleteOpen(false);
+    setBrief(JSON.parse(JSON.stringify(EMPTY_GUIDE_BRIEF)) as TrainingGuideBrief);
+    setMarkdown('');
+    setRawBriefText('');
+    setErrorMessage(null);
+    setSubView('reader');
+    if (onDeleteGuide) onDeleteGuide();
   };
 
   const handleGenerateGuide = (e: React.FormEvent) => {
@@ -630,6 +644,16 @@ export function TrainingGuideView({
           >
             <Printer className="h-3.5 w-3.5" />
             Exportar PDF
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteOpen(true)}
+            aria-label="Eliminar guía de capacitación"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-red-600 hover:border-red-200 dark:hover:text-red-400 dark:hover:border-red-900/60 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Eliminar guía
           </button>
         </div>
       </div>
@@ -967,6 +991,15 @@ export function TrainingGuideView({
           </div>
         </form>
       )}
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title="Eliminar guía de capacitación"
+        message={`Se eliminará la guía «${brief.productName || 'sin título'}» y todo su contenido de forma permanente. Esta acción no se puede deshacer.`}
+        confirmLabel="Eliminar"
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={handleDeleteGuide}
+      />
     </div>
   );
 }

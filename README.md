@@ -46,6 +46,10 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 - **Ayuda integrada y Modo Claro/Oscuro:**
   - **Botón flotante `?` minimalista** en la esquina inferior derecha que abre una guía práctica rápida sobre cómo usar **Zent** paso a paso.
   - Interruptor único de **Tema Claro/Oscuro** en la barra superior con persistencia automática.
+- **Eliminación de presentaciones y guías:**
+  - Botones de eliminar con **confirmación** en la Biblioteca de presentaciones y en la barra de herramientas de la Guía de Capacitación.
+  - La biblioteca puede quedar **vacía** (sin restaurar nada automáticamente), con opciones para crear una nueva o cargar el ejemplo de CatastraVE.
+  - La guía eliminada deja un **estado vacío** desde donde puedes crear una nueva desde brief o recuperar el ejemplo precargado.
 
 ---
 

@@ -1,5 +1,7 @@
-import { ArrowUpRight, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
+import { ConfirmDialog } from './ConfirmDialog';
 
 interface SavedDecksViewProps {
   records: SavedDeckRecord[];
@@ -7,6 +9,7 @@ interface SavedDecksViewProps {
   onSelectRecord: (record: SavedDeckRecord) => void;
   onDeleteRecord: (id: string) => void;
   onCreateNew: () => void;
+  onLoadExample: () => void;
 }
 
 export function SavedDecksView({
@@ -15,7 +18,10 @@ export function SavedDecksView({
   onSelectRecord,
   onDeleteRecord,
   onCreateNew,
+  onLoadExample,
 }: SavedDecksViewProps) {
+  const [pendingDelete, setPendingDelete] = useState<SavedDeckRecord | null>(null);
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
@@ -45,13 +51,24 @@ export function SavedDecksView({
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Crea un brief nuevo o carga el ejemplo de CatastraVE para armar tus primeras 12 slides.
           </p>
-          <button
-            type="button"
-            onClick={onCreateNew}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-          >
-            Crear presentación
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={onCreateNew}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Crear presentación
+            </button>
+            <button
+              type="button"
+              onClick={onLoadExample}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Cargar ejemplo CatastraVE
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -107,22 +124,32 @@ export function SavedDecksView({
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
 
-                  {records.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteRecord(rec.id)}
-                      aria-label={`Eliminar ${rec.deck.presentation.product}`}
-                      className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-400 hover:text-red-600 hover:border-red-200 transition-colors"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setPendingDelete(rec)}
+                    aria-label={`Eliminar ${rec.deck.presentation.product}`}
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-400 hover:text-red-600 hover:border-red-200 transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             );
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Eliminar presentación"
+        message={`Se eliminará «${pendingDelete?.deck.presentation.title ?? ''}» de forma permanente. Esta acción no se puede deshacer.`}
+        confirmLabel="Eliminar"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) onDeleteRecord(pendingDelete.id);
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 }
