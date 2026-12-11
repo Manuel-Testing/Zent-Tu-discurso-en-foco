@@ -60,10 +60,11 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     ├── main.tsx                      # Punto de entrada React
     ├── index.css                     # Tailwind v4, @custom-variant dark, tokens tipográficos y @media print
     ├── types.ts                      # Contratos TS: ProductBrief, PresentationDeck, SlideData, TrainingGuide*
-    ├── App.tsx                       # Shell LMS/Notion: Sidebar, Topbar, buscador global, vistas y botón '?'
+    ├── App.tsx                       # Shell LMS/Notion: Sidebar, Topbar, buscador global, vistas (lazy/Suspense) y botón '?'
     ├── data/
     │   ├── catastraExample.ts        # SLIDE_STRUCTURE_META, CATASTRAVE_BRIEF y CATASTRAVE_DECK (12 slides)
-    │   └── catastraGuideExample.ts   # CATASTRAVE_GUIDE_BRIEF y CATASTRAVE_GUIDE_MARKDOWN (8 secciones)
+    │   ├── catastraGuideExample.ts   # CATASTRAVE_GUIDE_BRIEF y CATASTRAVE_GUIDE_MARKDOWN (8 secciones)
+    │   └── guideDefaults.ts          # EMPTY_GUIDE_BRIEF reutilizable (guías nuevas y "Limpiar")
     ├── utils/
     │   ├── localGenerators.ts        # Parsers y generadores locales deterministas (slides + guías MD)
     │   └── deckValidation.ts         # auditDeck(), toStrictOutputJson() y toMarkdownScript()

@@ -15,6 +15,7 @@ import {
   CATASTRAVE_GUIDE_MARKDOWN,
 } from '../data/catastraGuideExample';
 import { TrainingGuideBrief } from '../types';
+import { EMPTY_GUIDE_BRIEF } from '../data/guideDefaults';
 import {
   generateLocalTrainingGuide,
   parseRawGuideBriefText,
@@ -31,19 +32,6 @@ interface TrainingGuideViewProps {
   onDeleteGuide?: () => void;
   searchQuery?: string;
 }
-
-export const EMPTY_GUIDE_BRIEF: TrainingGuideBrief = {
-  productName: '',
-  shortDescription: '',
-  role1Name: 'Administrador / Dueño',
-  role1Tasks: ['', ''],
-  role2Name: 'Operador / Asesor',
-  role2Tasks: ['', ''],
-  frictionPoints: ['', ''],
-  systemTerms: ['', ''],
-  supportChannel: '',
-  supportResponseTime: '',
-};
 
 function slugifyHeading(text: string): string {
   return text
