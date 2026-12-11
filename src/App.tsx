@@ -15,16 +15,10 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { BriefEditor } from './components/BriefEditor';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DropdownMenu } from './components/DropdownMenu';
-import { JsonExportView } from './components/JsonExportView';
-import { PresentationMode } from './components/PresentationMode';
-import { SavedDecksView } from './components/SavedDecksView';
 import { GuideSubView, Sidebar, WorkspaceTab } from './components/Sidebar';
 import { SlideCanvas } from './components/SlideCanvas';
-import { SystemHelpModal } from './components/SystemHelpModal';
-import { EMPTY_GUIDE_BRIEF, TrainingGuideView } from './components/TrainingGuideView';
 import {
   CATASTRAVE_BRIEF,
   CATASTRAVE_DECK,
@@ -34,6 +28,7 @@ import {
   CATASTRAVE_GUIDE_BRIEF,
   CATASTRAVE_GUIDE_MARKDOWN,
 } from './data/catastraGuideExample';
+import { EMPTY_GUIDE_BRIEF } from './data/guideDefaults';
 import {
   PresentationDeck,
   ProductBrief,
@@ -42,6 +37,34 @@ import {
   TrainingGuideBrief,
 } from './types';
 import { auditDeck } from './utils/deckValidation';
+
+// Vistas cargadas bajo demanda para mantener el bundle principal ligero.
+const BriefEditor = lazy(() =>
+  import('./components/BriefEditor').then((m) => ({ default: m.BriefEditor }))
+);
+const JsonExportView = lazy(() =>
+  import('./components/JsonExportView').then((m) => ({ default: m.JsonExportView }))
+);
+const PresentationMode = lazy(() =>
+  import('./components/PresentationMode').then((m) => ({ default: m.PresentationMode }))
+);
+const SavedDecksView = lazy(() =>
+  import('./components/SavedDecksView').then((m) => ({ default: m.SavedDecksView }))
+);
+const SystemHelpModal = lazy(() =>
+  import('./components/SystemHelpModal').then((m) => ({ default: m.SystemHelpModal }))
+);
+const TrainingGuideView = lazy(() =>
+  import('./components/TrainingGuideView').then((m) => ({ default: m.TrainingGuideView }))
+);
+
+function ViewFallback() {
+  return (
+    <div className="flex items-center justify-center py-20">
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-blue-700 dark:border-slate-700 dark:border-t-blue-500" />
+    </div>
+  );
+}
 
 const STORAGE_KEY = 'decklatam_saved_decks_v1';
 const GUIDE_STORAGE_KEY = 'decklatam_training_guide_v1';
@@ -474,6 +497,7 @@ export default function App() {
 
         {/* Main Viewport */}
         <main className="flex-1 w-full max-w-[1280px] mx-auto px-5 sm:px-8 py-6">
+          <Suspense fallback={<ViewFallback />}>
           {activeTab === 'presentacion' && (
             <div className="space-y-5">
               {/* Slide Controls + Quick Slide Dropdown */}
@@ -695,15 +719,18 @@ export default function App() {
               onLoadExample={handleLoadExampleDeck}
             />
           )}
+          </Suspense>
         </main>
       </div>
 
       {isFullscreen && (
-        <PresentationMode
-          deck={activeDeck}
-          initialSlideOrder={currentSlide.order}
-          onClose={() => setIsFullscreen(false)}
-        />
+        <Suspense fallback={null}>
+          <PresentationMode
+            deck={activeDeck}
+            initialSlideOrder={currentSlide.order}
+            onClose={() => setIsFullscreen(false)}
+          />
+        </Suspense>
       )}
 
       {/* Minimalist floating system info button */}
@@ -719,7 +746,9 @@ export default function App() {
         </button>
       )}
 
-      <SystemHelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <Suspense fallback={null}>
+        <SystemHelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      </Suspense>
     </div>
   );
 }

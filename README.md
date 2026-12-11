@@ -70,7 +70,8 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
     ├── types.ts                      # Contratos de datos para Briefs, Slides y Guías
     ├── data/
     │   ├── catastraExample.ts        # Brief y presentación de 12 slides de CatastraVE
-    │   └── catastraGuideExample.ts   # Brief y manual paso a paso de CatastraVE
+    │   ├── catastraGuideExample.ts   # Brief y manual paso a paso de CatastraVE
+    │   └── guideDefaults.ts          # Brief vacío para guías nuevas
     ├── utils/
     │   ├── localGenerators.ts        # Generadores locales de presentaciones (12 slides) y guías (Markdown)
     │   └── deckValidation.ts         # Auditoría de reglas ([PENDIENTE], jerga, palabras) y exportadores
