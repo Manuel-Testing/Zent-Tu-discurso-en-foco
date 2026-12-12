@@ -43,7 +43,7 @@ export function HomeView({
           <Sparkles className="h-3.5 w-3.5" />
           De la idea a la presentación en 2 minutos
         </div>
-        <h1 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+        <h1 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold zent-gradient-text">
           ¿Qué quieres crear hoy?
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
@@ -55,10 +55,10 @@ export function HomeView({
           <button
             type="button"
             onClick={onCreatePresentation}
-            className="group flex items-center justify-between rounded-xl border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-slate-900 p-5 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
+            className="group flex items-center justify-between rounded-xl border border-blue-200 dark:border-blue-900/60 zent-panel p-5 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
           >
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-700 text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl zent-gradient-solid text-white">
                 <Presentation className="h-5 w-5" />
               </div>
               <div>
@@ -76,7 +76,7 @@ export function HomeView({
           <button
             type="button"
             onClick={onCreateGuide}
-            className="group flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-left hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-md transition-all"
+            className="group flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-5 text-left hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-md transition-all"
           >
             <div className="flex items-center gap-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-700 text-white">
@@ -127,7 +127,7 @@ export function HomeView({
         </div>
 
         {recents.length === 0 ? (
-          <div className="mt-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center">
+          <div className="mt-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 zent-panel p-8 text-center">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
               <FileText className="h-5 w-5 text-slate-400" />
             </div>
@@ -145,7 +145,7 @@ export function HomeView({
                 key={rec.id}
                 type="button"
                 onClick={() => onSelectRecord(rec)}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-md transition-all"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-4 text-left hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-md transition-all"
               >
                 <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
                   {rec.deck.presentation.product}

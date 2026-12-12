@@ -1,28 +1,212 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================
+   Zent — Sistema de diseño "Cristal Aurora"
+   Paleta fría (hielo + violeta + cian), superficies de vidrio
+   esmerilado, degradados de aurora y micro-animaciones.
+   ============================================================ */
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Neutros "hielo" (azulados) */
+  --color-slate-50: #f4f6fd;
+  --color-slate-100: #e8ecfa;
+  --color-slate-200: #d3daf3;
+  --color-slate-300: #aebbe0;
+  --color-slate-400: #8494c2;
+  --color-slate-500: #62709e;
+  --color-slate-600: #4a5679;
+  --color-slate-700: #38425c;
+  --color-slate-800: #252c40;
+  --color-slate-900: #161b2c;
+  --color-slate-950: #0a0e1c;
+
+  /* Acento "aurora" (índigo-violeta) */
+  --color-blue-50: #f0efff;
+  --color-blue-100: #e3e0ff;
+  --color-blue-200: #c9c2ff;
+  --color-blue-300: #a89cf5;
+  --color-blue-400: #8b7ce8;
+  --color-blue-500: #6f5bd6;
+  --color-blue-600: #5c49c2;
+  --color-blue-700: #4d3ca6;
+  --color-blue-800: #403286;
+  --color-blue-900: #322867;
+  --color-blue-950: #1b1540;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #eef2fc;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgba(139, 124, 232, 0.20), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 30%, rgba(34, 211, 238, 0.15), transparent 60%),
+      radial-gradient(46rem 32rem at 55% 115%, rgba(168, 156, 245, 0.18), transparent 65%);
+    background-attachment: fixed;
+    color: #161b2c;
     transition: background-color 200ms ease-in-out, color 200ms ease-in-out;
   }
 
   .dark body {
-    background-color: #020617;
-    color: #f1f5f9;
+    background-color: #070b18;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgba(112, 86, 220, 0.28), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 30%, rgba(34, 211, 238, 0.11), transparent 60%),
+      radial-gradient(46rem 32rem at 55% 115%, rgba(123, 92, 224, 0.20), transparent 65%);
+    color: #e8ecfa;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
+
+  ::selection {
+    background: rgba(124, 92, 224, 0.85);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #7c5ce0;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* ---- Superficies de vidrio esmerilado ---- */
+.zent-panel {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 10px 30px -12px rgba(76, 60, 166, 0.16);
+}
+
+.dark .zent-panel {
+  background: rgba(15, 20, 38, 0.62);
+  box-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.55);
+}
+
+.zent-panel-deep {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 30px -12px rgba(76, 60, 166, 0.14);
+}
+
+.dark .zent-panel-deep {
+  background: rgba(12, 16, 32, 0.82);
+  box-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Degradados y brillos ---- */
+.zent-gradient-text {
+  background: linear-gradient(120deg, #4d3ca6, #7c5ce0 45%, #22b8d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .zent-gradient-text {
+  background: linear-gradient(120deg, #a89cf5, #c9c2ff 45%, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.zent-btn-primary {
+  background: linear-gradient(135deg, #5c49c2, #7c5ce0 55%, #22b8d4);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -8px rgba(92, 73, 194, 0.55);
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.zent-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 14px 32px -8px rgba(92, 73, 194, 0.65);
+}
+
+.zent-btn-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.97);
+}
+
+.zent-glow {
+  box-shadow: 0 0 0 1px rgba(124, 92, 224, 0.35), 0 8px 28px -10px rgba(124, 92, 224, 0.5);
+}
+
+.zent-gradient-icon {
+  background: linear-gradient(135deg, rgba(92, 73, 194, 0.18), rgba(34, 184, 212, 0.18));
+  color: #4d3ca6;
+}
+
+.zent-gradient-solid {
+  background: linear-gradient(135deg, #5c49c2, #7c5ce0 55%, #22b8d4);
+  color: #ffffff;
+}
+
+.zent-aurora-dark {
+  background-color: #070b18;
+  background-image:
+    radial-gradient(70rem 45rem at 80% -15%, rgba(112, 86, 220, 0.32), transparent 60%),
+    radial-gradient(55rem 40rem at -15% 110%, rgba(34, 211, 238, 0.14), transparent 60%),
+    radial-gradient(50rem 36rem at 50% 120%, rgba(123, 92, 224, 0.22), transparent 65%);
+}
+
+.dark .zent-gradient-icon {
+  background: linear-gradient(135deg, rgba(124, 92, 224, 0.28), rgba(34, 211, 238, 0.2));
+  color: #c9c2ff;
+}
+
+/* ---- Movimiento ---- */
+.zent-hover-lift {
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.zent-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 44px -18px rgba(76, 60, 166, 0.35);
+}
+
+.dark .zent-hover-lift:hover {
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.6);
+}
+
+.zent-fade-in {
+  animation: zentFadeUp 320ms ease both;
+}
+
+@keyframes zentFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Barra de desplazamiento ---- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 92, 224, 0.45) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(124, 92, 224, 0.5), rgba(34, 184, 212, 0.4));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 .tabular-nums {
@@ -45,6 +229,7 @@
 
   body {
     background-color: #ffffff !important;
+    background-image: none !important;
   }
 
   .print-container {
@@ -52,6 +237,8 @@
     padding: 0 !important;
     max-width: 100% !important;
     box-shadow: none !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
-

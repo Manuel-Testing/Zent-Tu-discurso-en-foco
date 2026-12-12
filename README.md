@@ -47,6 +47,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 - **Ayuda integrada y Modo Claro/Oscuro:**
   - **Botón flotante `?` minimalista** en la esquina inferior derecha que abre una guía práctica rápida sobre cómo usar **Zent** paso a paso.
   - Interruptor único de **Tema Claro/Oscuro** en la barra superior con persistencia automática.
+- **Identidad visual «Cristal Aurora»:** fondos con degradados de aurora, paneles de vidrio esmerilado, acentos en degradado violeta-cian, tipografía Space Grotesk en títulos y micro-animaciones suaves (hover con elevación, fundidos), pulida para los temas claro y oscuro.
 - **Eliminación de presentaciones y guías:**
   - Botones de eliminar con **confirmación** en la Biblioteca de presentaciones y en la barra de herramientas de la Guía de Capacitación.
   - La biblioteca puede quedar **vacía** (sin restaurar nada automáticamente), con opción para crear una nueva presentación.

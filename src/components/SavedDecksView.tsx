@@ -26,7 +26,7 @@ export function SavedDecksView({
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6">
         <div>
           <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
             Presentaciones guardadas
@@ -56,7 +56,7 @@ export function SavedDecksView({
       </div>
 
       {records.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center space-y-3">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-10 text-center space-y-3">
           <div className="text-base font-semibold text-slate-900 dark:text-white">
             No tienes presentaciones guardadas todavía
           </div>
@@ -84,7 +84,7 @@ export function SavedDecksView({
             return (
               <div
                 key={rec.id}
-                className={`rounded-xl border bg-white dark:bg-slate-900 p-5 flex flex-col justify-between transition-colors ${
+                className={`rounded-xl border zent-panel p-5 flex flex-col justify-between transition-colors ${
                   isActive
                     ? 'border-blue-700 dark:border-blue-500'
                     : 'border-slate-200 dark:border-slate-800'

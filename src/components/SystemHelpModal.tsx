@@ -32,9 +32,9 @@ export function SystemHelpModal({ open, onClose }: SystemHelpModalProps) {
       />
 
       {/* Modal Panel */}
-      <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+      <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 zent-panel shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-5">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 zent-panel px-6 py-5">
           <div>
             <h2
               id="zent-help-title"
@@ -150,7 +150,7 @@ export function SystemHelpModal({ open, onClose }: SystemHelpModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors"
+            className="rounded-lg zent-btn-primary px-4 py-2 text-xs font-semibold"
           >
             Entendido
           </button>

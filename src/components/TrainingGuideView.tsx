@@ -652,7 +652,7 @@ export function TrainingGuideView({
           <button
             type="button"
             onClick={handlePrintPdf}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg zent-btn-primary px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
           >
             <Printer className="h-3.5 w-3.5" />
             Exportar PDF
