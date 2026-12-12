@@ -23,14 +23,15 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 
 ## 2. Funcionalidades principales (`v1.0.0`)
 
-- **Barra lateral colapsable y buscador global:** Navegación rápida entre presentaciones guardadas, creación de nuevos briefs, salida JSON, guía de capacitación y biblioteca de documentos.
+- **Barra lateral colapsable y buscador global:** Navegación rápida desde la pantalla de Inicio (dashboard) entre presentaciones guardadas, creación de nuevos briefs, salida JSON, guía de capacitación y biblioteca de documentos. Incluye duplicar presentaciones, toasts de confirmación y atajos de teclado (`←` `→` en el editor).
 - **Visor de Presentaciones:**
   - Selector desplegable para saltar a cualquier slide (`01` a `12`) y controles `Anterior / Siguiente`.
   - **Edición en línea** directa sobre cada slide (título, subtítulo, puntos clave, notas del presentador y referencia visual).
   - **Panel expandible** con guion conversacional del presentador y auditoría de reglas en tiempo real.
   - **Modo Presentar (Pantalla Completa)** estilo proyector: la lámina 16:9 se escala para llenar toda la pantalla con tipografía grande y pantalla completa nativa del navegador. Navegación por teclado (`←`, `→`, `Espacio`, `Inicio`/`Fin`), clic y swipe; controles auto-ocultables, notas del presentador en cajón inferior (`N`), vista general de slides (`G`), cronómetro de reunión y barra de progreso.
 - **Editor de Brief (Presentaciones y Guías):**
-  - Modo **Formulario guiado** o **Pegar texto** directo desde WhatsApp/correo/documento.
+  - Modo **Formulario guiado** o **Documento** (subir `.md`/`.txt` o pegar texto desde WhatsApp/correo/documento).
+  - **Traductor local documento → brief:** lee README/Project Brief/notas, traduce jerga técnica a lenguaje comercial (sin API keys) y completa el formulario para revisión.
   - Botón para **limpiar el formulario** y empezar de cero con un cliente nuevo.
 - **Salida JSON y Guion Markdown:**
   - Vista de **JSON estricto** lista para copiar o descargar como archivo `.json`.
@@ -61,7 +62,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 ├── index.html                        # Documento base, metadatos y tipografías
 ├── README.md                         # Visión general del sistema (este archivo)
 ├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
-├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.4.0)
+├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.5.0)
 └── src/
     ├── App.tsx                       # Shell principal (Sidebar, Topbar, Buscador, Vistas, botón '?')
     ├── index.css                     # Estilos Tailwind v4, modo oscuro y estilos de impresión PDF

@@ -8,10 +8,12 @@ import {
   Printer,
   RotateCcw,
   Trash2,
+  Upload,
 } from 'lucide-react';
-import { ReactNode, useMemo, useState } from 'react';
+import { ReactNode, useMemo, useRef, useState } from 'react';
 import { TrainingGuideBrief } from '../types';
 import { EMPTY_GUIDE_BRIEF } from '../data/defaults';
+import { GuideExtraction, parseDocumentToGuideBrief } from '../utils/documentTranslator';
 import {
   generateLocalTrainingGuide,
   parseRawGuideBriefText,
@@ -446,6 +448,8 @@ export function TrainingGuideView({
   const [brief, setBrief] = useState<TrainingGuideBrief>(initialBrief);
   const [briefInputMode, setBriefInputMode] = useState<'form' | 'raw'>('form');
   const [rawBriefText, setRawBriefText] = useState('');
+  const [guideExtraction, setGuideExtraction] = useState<GuideExtraction | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [markdown, setMarkdown] = useState(initialMarkdown);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -521,6 +525,37 @@ export function TrainingGuideView({
     setErrorMessage(null);
     setSubView('reader');
     if (onDeleteGuide) onDeleteGuide();
+  };
+
+  /** Analiza el documento pegado y rellena el formulario de la guía. */
+  const handleAnalyzeGuideDocument = () => {
+    setErrorMessage(null);
+    if (!rawBriefText.trim()) {
+      setErrorMessage('Pega o sube el documento del producto (README, Project Brief o notas) antes de analizar.');
+      return;
+    }
+    const result = parseDocumentToGuideBrief(rawBriefText);
+    setBrief(result.brief);
+    setGuideExtraction(result);
+    setBriefInputMode('form');
+  };
+
+  const handleGuideFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      setRawBriefText(text);
+      setErrorMessage(null);
+      const result = parseDocumentToGuideBrief(text);
+      setBrief(result.brief);
+      setGuideExtraction(result);
+      setBriefInputMode('form');
+    };
+    reader.onerror = () => setErrorMessage('No se pudo leer el archivo. Intenta de nuevo o pega el texto manualmente.');
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleGenerateGuide = (e: React.FormEvent) => {
@@ -749,16 +784,65 @@ export function TrainingGuideView({
             </div>
           )}
 
+          {briefInputMode === 'form' && guideExtraction && (
+            <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 px-5 py-4 space-y-2">
+              <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">
+                Documento analizado — revisa los campos antes de crear la guía
+              </p>
+              <ul className="space-y-1 text-xs text-emerald-800 dark:text-emerald-300">
+                {guideExtraction.notes.map((note, idx) => (
+                  <li key={idx}>• {note}</li>
+                ))}
+              </ul>
+              {guideExtraction.missingFields.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-xs text-amber-800 dark:text-amber-200">Por completar:</span>
+                  {guideExtraction.missingFields.map((field) => (
+                    <span
+                      key={field}
+                      className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-950/70 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-200"
+                    >
+                      {field}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {briefInputMode === 'raw' ? (
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
-              <label className="block text-sm font-semibold text-slate-900 dark:text-white">
-                Pega aquí el Brief de capacitación
-              </label>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-900 dark:text-white">
+                    Pega o sube el documento del producto (README, Project Brief o notas)
+                  </label>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    El traductor local detecta roles, tareas y términos del sistema sin enviar el documento a ningún servidor.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 text-sm font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/70 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Upload className="h-4 w-4" />
+                  Subir archivo .md o .txt
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".md,.markdown,.txt,text/plain,text/markdown"
+                  onChange={handleGuideFileUpload}
+                  className="hidden"
+                  aria-label="Subir archivo del producto"
+                />
+              </div>
               <textarea
                 rows={12}
                 value={rawBriefText}
                 onChange={(e) => setRawBriefText(e.target.value)}
-                placeholder="Nombre del producto/servicio: ...&#10;Descripción breve: ...&#10;Roles de usuario: ...&#10;Tareas principales del Rol 1: ...&#10;Puntos de fricción comunes: ..."
+                placeholder={'Project Brief: Mi Producto\n\nRoles de usuario: ...\n- Rol 1: tareas...\n\nPuntos de fricción comunes: ...\n...'}
                 className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 font-mono text-xs text-slate-900 dark:text-slate-100 focus:border-blue-700 focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
               />
             </div>
@@ -948,15 +1032,28 @@ export function TrainingGuideView({
 
           <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4">
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              Arma automáticamente el manual completo en Markdown sin requerir claves externas.
+              {briefInputMode === 'raw'
+                ? 'Analizamos el documento en tu navegador y rellenamos el formulario para que revises.'
+                : 'Arma automáticamente el manual completo en Markdown sin requerir claves externas.'}
             </span>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
-            >
-              <FileText className="h-4 w-4" />
-              Crear Guía de Capacitación
-            </button>
+            {briefInputMode === 'raw' ? (
+              <button
+                type="button"
+                onClick={handleAnalyzeGuideDocument}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+              >
+                <FileText className="h-4 w-4" />
+                Analizar documento y revisar
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+              >
+                <FileText className="h-4 w-4" />
+                Crear Guía de Capacitación
+              </button>
+            )}
           </div>
         </form>
       )}

@@ -17,7 +17,19 @@ Plataforma completa lista para operar sin conexión a APIs externas ni claves de
 
 ---
 
-## v1.1.0 — Identidad Visual y Exportación de Láminas
+## v1.1.0 — Creación Simple e Interfaz Mejorada *(Entregado en esta iteración)*
+
+Objetivo: "de la idea a la presentación en 2 minutos", sin fricción y sin jerga.
+- **Traductor local documento → brief comercial:** lee README/Project Brief/notas (`.md`/`.txt`), detecta secciones en español e inglés, traduce jerga técnica a lenguaje de negocio y marca lo ausente como `[PENDIENTE]` sin inventar datos. Compatible con el formato etiquetado `Campo: valor`.
+- **Wizard de creación en 3 pasos:** 1) Origen (Subir documento / Formulario / Duplicar una guardada), 2) Revisar brief autocompletado con chips de campos faltantes, 3) Crear las 12 slides.
+- **Pantalla de Inicio (dashboard):** accesos rápidos a Nueva presentación / Nueva guía y documentos recientes.
+- **Duplicar presentación:** copia exacta (brief + deck) desde la biblioteca o partida de un brief existente desde el wizard.
+- **Toasts de confirmación y atajos de teclado:** `←` `→` cambian de slide en el editor, `Home`/`End` al inicio/fin (el modo Presentar ya usaba `←`, `→`, `Esc`).
+- **Traductores para guías:** el mismo documento alimenta el brief de la guía (roles, tareas, términos del sistema).
+
+---
+
+## v1.2.0 — Identidad Visual y Exportación de Láminas
 
 Objetivo: fortalecer la entrega visual al cliente final con activos propios y exportación directa del deck.
 - **Exportar Presentación (12 Slides) a PDF apaisado:** vista de impresión dedicada donde cada slide ocupa exactamente una página horizontal 16:9 (opcionalmente con o sin notas del presentador).
@@ -25,16 +37,16 @@ Objetivo: fortalecer la entrega visual al cliente final con activos propios y ex
 
 ---
 
-## v1.2.0 — Productividad Comercial e Intercambio
+## v1.3.0 — Productividad Comercial e Intercambio
 
 Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de archivos entre socios.
-- **Duplicar / Clonar presentación por prospecto:** crear una copia de un deck existente en un clic para personalizar precio, objeciones y nombre de empresa en segundos.
+- **Personalización rápida por prospecto:** duplicar y renombrar un deck en segundos para ajustar precio, objeciones y nombre de empresa (el clonado base ya está en `v1.1.0`).
 - **Importar archivos externos (`.json` y `.md`):** subir un archivo JSON de presentación o un manual Markdown generado previamente para editarlo visualmente sin copiar y pegar.
 - **Plantillas de Brief por industria LATAM:** presets iniciales para Inmobiliaria/PropTech, Salud/Clínicas, Logística/Distribución y Servicios B2B.
 
 ---
 
-## v1.3.0 — Colaboración y Respaldo Opcional en la Nube
+## v1.4.0 — Colaboración y Respaldo Opcional en la Nube
 
 Objetivo: permitir que equipos de ventas compartan presentaciones y mantengan sincronización entre dispositivos cuando así lo decidan.
 - **Respaldo multi-dispositivo opcional:** sincronización bajo demanda manteniendo la operación local como respaldo inmediato.
@@ -43,7 +55,7 @@ Objetivo: permitir que equipos de ventas compartan presentaciones y mantengan si
 
 ---
 
-## v1.4.0 — Asistencia Inteligente Opcional
+## v1.5.0 — Asistencia Inteligente Opcional
 
 Objetivo: sumar capacidades generativas avanzadas sin comprometer la autonomía sin conexión.
 - **Redacción asistida opcional:** mejora de objeciones, adaptación de tono por cargo del decisor (Gerencia vs. Operación) y traducción automática entre español neutro y variantes regionales, siempre manteniendo el motor local `v1.0.0` disponible sin API keys.

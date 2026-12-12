@@ -82,12 +82,13 @@ export function SystemHelpModal({ open, onClose }: SystemHelpModalProps) {
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-1.5">
               <div className="flex items-center gap-2 font-display text-xs font-bold text-slate-900 dark:text-white">
                 <Plus className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
-                <span>02. Nuevo Brief de Ventas</span>
+                <span>02. Nueva presentación</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Completa el formulario guiado o pega el texto de un brief. Si falta un dato, Zent
-                lo marca como <span className="font-mono text-[11px]">[PENDIENTE]</span> sin
-                inventar cifras ni usar jerga técnica.
+                Sube un documento (`.md`/`.txt`), completa el formulario guiado o duplica una
+                guardada. El traductor local convierte la jerga técnica en lenguaje comercial y,
+                si falta un dato, lo marca como <span className="font-mono text-[11px]">[PENDIENTE]</span> sin
+                inventar cifras.
               </p>
             </div>
 
