@@ -30,6 +30,7 @@ import {
   TrainingGuideBrief,
 } from './types';
 import { auditDeck } from './utils/deckValidation';
+import { parseImportedDeck } from './utils/importValidation';
 
 // Vistas cargadas bajo demanda para mantener el bundle principal ligero.
 const CreationWizard = lazy(() =>
@@ -110,8 +111,11 @@ export default function App() {
   const [guideSubView, setGuideSubView] = useState<GuideSubView>('reader');
   const [currentOrder, setCurrentOrder] = useState<number>(1);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(
+    null
+  );
   const toastTimerRef = useRef<number | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [notesExpanded, setNotesExpanded] = useState<boolean>(true);
@@ -244,10 +248,10 @@ export default function App() {
     }
   }, [guideState]);
 
-  const showToast = (message: string) => {
-    setToastMessage(message);
+  const showToast = (message: string, variant: 'success' | 'error' = 'success') => {
+    setToast({ message, variant });
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 3800);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), variant === 'error' ? 5200 : 3800);
   };
 
   useEffect(
@@ -361,6 +365,47 @@ export default function App() {
     };
     setRecords((prev) => [clone, ...prev]);
     showToast(`Copia de «${source.deck.presentation.product}» creada.`);
+  };
+
+  /** Importa un JSON de presentación (Salida JSON o paquete con brief). */
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = typeof reader.result === 'string' ? reader.result : '';
+        const { deck, brief } = parseImportedDeck(text);
+        const now = new Date().toISOString();
+        const record: SavedDeckRecord = {
+          id: `deck-${Date.now()}`,
+          createdAt: now,
+          updatedAt: now,
+          brief:
+            brief ??
+            ({
+              ...JSON.parse(JSON.stringify(EMPTY_PRODUCT_BRIEF)),
+              productName: deck.presentation.product,
+              targetAudience: deck.presentation.audience,
+              tone: deck.presentation.tone,
+            } as ProductBrief),
+          deck,
+        };
+        setRecords((prev) => [record, ...prev]);
+        setActiveId(record.id);
+        setCurrentOrder(1);
+        setActiveTab('presentacion');
+        showToast(`Presentación «${deck.presentation.product}» importada.`);
+      } catch (err) {
+        showToast(
+          `No se pudo importar: ${err instanceof Error ? err.message : 'archivo inválido.'}`,
+          'error'
+        );
+      }
+    };
+    reader.onerror = () => showToast('No se pudo leer el archivo.', 'error');
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleDeleteGuide = () => {
@@ -719,6 +764,7 @@ export default function App() {
               guideProductName={guideState?.brief.productName}
               onCreatePresentation={() => setActiveTab('brief')}
               onCreateGuide={handleCreateGuideFromBrief}
+              onImportClick={() => importInputRef.current?.click()}
               onSelectRecord={handleSelectRecord}
               onOpenGuide={() => {
                 setActiveTab('guia');
@@ -764,6 +810,7 @@ export default function App() {
               onDeleteRecord={handleDeleteRecord}
               onCloneRecord={handleCloneRecord}
               onCreateNew={() => setActiveTab('brief')}
+              onImportClick={() => importInputRef.current?.click()}
             />
           )}
           </Suspense>
@@ -797,7 +844,18 @@ export default function App() {
         <SystemHelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
       </Suspense>
 
-      {toastMessage && <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />}
+      <input
+        ref={importInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleImportFile}
+        className="hidden"
+        aria-label="Importar presentación (JSON)"
+      />
+
+      {toast && (
+        <Toast message={toast.message} variant={toast.variant} onDismiss={() => setToast(null)} />
+      )}
     </div>
   );
 }

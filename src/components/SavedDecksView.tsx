@@ -1,4 +1,4 @@
-import { ArrowUpRight, Copy, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Copy, Plus, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -10,6 +10,7 @@ interface SavedDecksViewProps {
   onDeleteRecord: (id: string) => void;
   onCloneRecord: (id: string) => void;
   onCreateNew: () => void;
+  onImportClick: () => void;
 }
 
 export function SavedDecksView({
@@ -19,6 +20,7 @@ export function SavedDecksView({
   onDeleteRecord,
   onCloneRecord,
   onCreateNew,
+  onImportClick,
 }: SavedDecksViewProps) {
   const [pendingDelete, setPendingDelete] = useState<SavedDeckRecord | null>(null);
 
@@ -33,14 +35,24 @@ export function SavedDecksView({
             Tus presentaciones generadas y editadas se conservan en este navegador para retomarlas antes de cada reunión.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onCreateNew}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo brief
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onImportClick}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
+          >
+            <Upload className="h-4 w-4" />
+            Importar .json
+          </button>
+          <button
+            type="button"
+            onClick={onCreateNew}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap"
+          >
+            <Plus className="h-4 w-4" />
+            Nueva presentación
+          </button>
+        </div>
       </div>
 
       {records.length === 0 ? (
@@ -49,7 +61,7 @@ export function SavedDecksView({
             No tienes presentaciones guardadas todavía
           </div>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Crea un brief nuevo para armar tus primeras 12 slides.
+            Crea un brief nuevo para armar tus primeras 12 slides, o importa una presentación en JSON.
           </p>
           <button
             type="button"

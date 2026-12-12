@@ -1,19 +1,29 @@
-import { CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 
 interface ToastProps {
   message: string;
+  variant?: 'success' | 'error';
   onDismiss: () => void;
 }
 
 /** Aviso flotante breve para confirmar acciones (guardar, eliminar, crear). */
-export function Toast({ message, onDismiss }: ToastProps) {
+export function Toast({ message, variant = 'success', onDismiss }: ToastProps) {
+  const isError = variant === 'error';
   return (
     <div
       role="status"
       aria-live="polite"
-      className="no-print fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 flex items-center gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-xl"
+      className={`no-print fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 flex items-center gap-3 rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 shadow-xl ${
+        isError
+          ? 'border-red-200 dark:border-red-800'
+          : 'border-emerald-200 dark:border-emerald-800'
+      }`}
     >
-      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+      {isError ? (
+        <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+      ) : (
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+      )}
       <span className="text-sm font-medium text-slate-800 dark:text-slate-100">{message}</span>
       <button
         type="button"
