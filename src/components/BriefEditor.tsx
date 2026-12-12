@@ -10,12 +10,13 @@ import { generateLocalPresentationDeck } from '../utils/localGenerators';
 
 interface BriefEditorProps {
   initialBrief: ProductBrief;
+  initialMode?: 'form' | 'raw';
   onDeckGenerated: (deck: PresentationDeck, brief: ProductBrief) => void;
 }
 
-export function BriefEditor({ initialBrief, onDeckGenerated }: BriefEditorProps) {
+export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerated }: BriefEditorProps) {
   const [brief, setBrief] = useState<ProductBrief>(initialBrief);
-  const [mode, setMode] = useState<'form' | 'raw'>('form');
+  const [mode, setMode] = useState<'form' | 'raw'>(initialMode);
   const [rawBriefText, setRawBriefText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [extraction, setExtraction] = useState<BriefExtraction | null>(null);

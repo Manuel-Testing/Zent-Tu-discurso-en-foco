@@ -3,6 +3,7 @@ import {
   ChevronDown,
   FileCode2,
   FolderOpen,
+  Home,
   PanelLeftClose,
   Plus,
   Presentation,
@@ -12,7 +13,7 @@ import {
 import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
 
-export type WorkspaceTab = 'presentacion' | 'guia' | 'brief' | 'json' | 'guardadas';
+export type WorkspaceTab = 'inicio' | 'presentacion' | 'guia' | 'brief' | 'json' | 'guardadas';
 export type GuideSubView = 'reader' | 'edit' | 'brief';
 
 interface SidebarProps {
@@ -23,6 +24,7 @@ interface SidebarProps {
   activeTab: WorkspaceTab;
   onSelectTab: (tab: WorkspaceTab) => void;
   onSelectGuideSubView: (sub: GuideSubView) => void;
+  onCreateGuide: () => void;
   records: SavedDeckRecord[];
   activeDeckId: string;
   onSelectDeck: (rec: SavedDeckRecord) => void;
@@ -37,6 +39,7 @@ export function Sidebar({
   activeTab,
   onSelectTab,
   onSelectGuideSubView,
+  onCreateGuide,
   records,
   activeDeckId,
   onSelectDeck,
@@ -64,7 +67,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => {
-              onSelectTab('presentacion');
+              onSelectTab('inicio');
               onCloseMobile();
             }}
             className="font-display text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
@@ -93,6 +96,23 @@ export function Sidebar({
 
         {/* Collapsible Dropdown Navigation Groups */}
         <div className="p-3 space-y-4 overflow-y-auto max-h-[calc(100vh-130px)]">
+          {/* Inicio */}
+          <button
+            type="button"
+            onClick={() => {
+              onSelectTab('inicio');
+              onCloseMobile();
+            }}
+            className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
+              activeTab === 'inicio'
+                ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold text-blue-800 dark:text-blue-200'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <Home className="h-3.5 w-3.5 shrink-0" />
+            <span>Inicio</span>
+          </button>
+
           {/* Group 1: Presentaciones */}
           <div>
             <button
@@ -147,7 +167,7 @@ export function Sidebar({
                   }`}
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" />
-                  <span>Nuevo Brief de Ventas</span>
+                  <span>Nueva presentación</span>
                 </button>
 
                 <button
@@ -203,6 +223,18 @@ export function Sidebar({
                   }`}
                 >
                   {guideProductName ? `Guía de Uso · ${guideProductName}` : 'Guía de Uso'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCreateGuide();
+                    onCloseMobile();
+                  }}
+                  className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" />
+                  <span>Nueva guía de Capacitación</span>
                 </button>
               </div>
             )}

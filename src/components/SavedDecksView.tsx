@@ -1,4 +1,4 @@
-import { ArrowUpRight, Plus, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Copy, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -8,6 +8,7 @@ interface SavedDecksViewProps {
   activeId: string;
   onSelectRecord: (record: SavedDeckRecord) => void;
   onDeleteRecord: (id: string) => void;
+  onCloneRecord: (id: string) => void;
   onCreateNew: () => void;
 }
 
@@ -16,6 +17,7 @@ export function SavedDecksView({
   activeId,
   onSelectRecord,
   onDeleteRecord,
+  onCloneRecord,
   onCreateNew,
 }: SavedDecksViewProps) {
   const [pendingDelete, setPendingDelete] = useState<SavedDeckRecord | null>(null);
@@ -112,14 +114,25 @@ export function SavedDecksView({
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setPendingDelete(rec)}
-                    aria-label={`Eliminar ${rec.deck.presentation.product}`}
-                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-400 hover:text-red-600 hover:border-red-200 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onCloneRecord(rec.id)}
+                      aria-label={`Duplicar ${rec.deck.presentation.product}`}
+                      title="Duplicar presentación"
+                      className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-colors"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingDelete(rec)}
+                      aria-label={`Eliminar ${rec.deck.presentation.product}`}
+                      className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-400 hover:text-red-600 hover:border-red-200 transition-colors"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
