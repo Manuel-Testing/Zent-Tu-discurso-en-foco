@@ -69,6 +69,9 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     │   ├── documentTranslator.ts     # Traductor local documento→brief comercial/operativo (ES/EN, sin jerga)
     │   ├── imageCompression.ts       # compressImageFile(): imágenes del cliente → data URL comprimida (1280px, WebP)
     │   ├── importValidation.ts       # parseImportedDeck(): validación/normalización de JSON importado
+    │   ├── markdownImport.ts        # parseMarkdownScript(): Guion Markdown → deck editable (round-trip .md)
+    │   ├── prospecto.ts             # buildProspectoRecord(): copia por prospecto con marcadores [EMPRESA]/[PRECIO]/[OBJECION]
+    │   ├── briefTemplates.ts        # Plantillas de Brief por industria LATAM (contenido genérico editable)
     │   └── deckValidation.ts         # auditDeck(), toStrictOutputJson() y toMarkdownScript()
     └── components/
         ├── Sidebar.tsx               # Menú lateral colapsable con acordeones (Inicio, Presentaciones, Guías, Biblioteca)
@@ -81,11 +84,12 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── PdfExportView.tsx         # Exportación PDF apaisado: páginas 16:9 exactas (13.33in × 7.5in) ± páginas de notas
         ├── HomeView.tsx              # Pantalla de Inicio: CTAs de creación y documentos recientes
         ├── CreationWizard.tsx        # Wizard 3 pasos: Origen (documento/formulario/duplicar) → revisar brief → crear
-        ├── BriefEditor.tsx           # Formulario guiado + subir/pegar documento → documentTranslator → generateLocalPresentationDeck
+        ├── BriefEditor.tsx           # Formulario guiado + plantillas de industria + subir/pegar documento → documentTranslator → generateLocalPresentationDeck
         ├── Toast.tsx                 # Aviso flotante de confirmación (crear/duplicar/eliminar)
         ├── JsonExportView.tsx        # Visor/Editor JSON estricto, exportador Markdown y auditoría de reglas
         ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario, editor MD e impresión PDF
-        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/duplicar/eliminar)
+        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/duplicar/personalizar/eliminar)
+        ├── ProspectoModal.tsx        # Personalización rápida por prospecto: marcadores [EMPRESA]/[PRECIO]/[OBJECION] + renombrado
         ├── ConfirmDialog.tsx         # Modal reutilizable de confirmación para acciones destructivas
         ├── ErrorBoundary.tsx         # Red de seguridad global: errores de ejecución → mensaje claro (nunca pantalla en blanco)
         └── SystemHelpModal.tsx       # Modal de guía práctica accionado por el botón flotante '?'

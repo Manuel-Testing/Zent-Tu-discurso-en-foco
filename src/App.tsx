@@ -32,6 +32,8 @@ import {
 } from './types';
 import { auditDeck } from './utils/deckValidation';
 import { parseImportedDeck } from './utils/importValidation';
+import { parseMarkdownScript } from './utils/markdownImport';
+import { buildProspectoRecord, ProspectoValues } from './utils/prospecto';
 
 // Vistas cargadas bajo demanda para mantener el bundle principal ligero.
 const CreationWizard = lazy(() =>
@@ -372,6 +374,16 @@ export default function App() {
     showToast(`Copia de «${source.deck.presentation.product}» creada.`);
   };
 
+  /** Crea una copia personalizada para un prospecto (marcadores + renombrado). */
+  const handleCustomizeRecord = (id: string, values: ProspectoValues) => {
+    const source = records.find((r) => r.id === id);
+    if (!source) return;
+    const customized = buildProspectoRecord(source, values);
+    setRecords((prev) => [customized, ...prev]);
+    const nombre = values.empresa.trim() || 'prospecto';
+    showToast(`Copia personalizada para ${nombre} creada.`);
+  };
+
   /** Importa un JSON de presentación (Salida JSON o paquete con brief). */
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -380,7 +392,11 @@ export default function App() {
     reader.onload = () => {
       try {
         const text = typeof reader.result === 'string' ? reader.result : '';
-        const { deck, brief } = parseImportedDeck(text);
+        const name = file.name.toLowerCase();
+        const isMarkdown = name.endsWith('.md') || (!name.endsWith('.json') && /^\s*#\s+\S/.test(text));
+        const { deck, brief } = isMarkdown
+          ? parseMarkdownScript(text)
+          : parseImportedDeck(text);
         const now = new Date().toISOString();
         const record: SavedDeckRecord = {
           id: `deck-${Date.now()}`,
@@ -824,6 +840,7 @@ export default function App() {
               onSelectRecord={handleSelectRecord}
               onDeleteRecord={handleDeleteRecord}
               onCloneRecord={handleCloneRecord}
+              onCustomizeRecord={handleCustomizeRecord}
               onCreateNew={() => setActiveTab('brief')}
               onImportClick={() => importInputRef.current?.click()}
             />
@@ -868,10 +885,10 @@ export default function App() {
       <input
         ref={importInputRef}
         type="file"
-        accept=".json,application/json"
+        accept=".json,.md,application/json,text/markdown"
         onChange={handleImportFile}
         className="hidden"
-        aria-label="Importar presentación (JSON)"
+        aria-label="Importar archivo (.json o .md)"
       />
 
       {toast && (

@@ -1,7 +1,9 @@
-import { ArrowUpRight, Copy, Plus, Trash2, Upload } from 'lucide-react';
+import { ArrowUpRight, Copy, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
+import { ProspectoValues } from '../utils/prospecto';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ProspectoModal } from './ProspectoModal';
 
 interface SavedDecksViewProps {
   records: SavedDeckRecord[];
@@ -9,6 +11,7 @@ interface SavedDecksViewProps {
   onSelectRecord: (record: SavedDeckRecord) => void;
   onDeleteRecord: (id: string) => void;
   onCloneRecord: (id: string) => void;
+  onCustomizeRecord: (id: string, values: ProspectoValues) => void;
   onCreateNew: () => void;
   onImportClick: () => void;
 }
@@ -19,10 +22,12 @@ export function SavedDecksView({
   onSelectRecord,
   onDeleteRecord,
   onCloneRecord,
+  onCustomizeRecord,
   onCreateNew,
   onImportClick,
 }: SavedDecksViewProps) {
   const [pendingDelete, setPendingDelete] = useState<SavedDeckRecord | null>(null);
+  const [pendingCustomize, setPendingCustomize] = useState<SavedDeckRecord | null>(null);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -42,7 +47,7 @@ export function SavedDecksView({
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
           >
             <Upload className="h-4 w-4" />
-            Importar .json
+            Importar archivo
           </button>
           <button
             type="button"
@@ -61,7 +66,8 @@ export function SavedDecksView({
             No tienes presentaciones guardadas todavía
           </div>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Crea un brief nuevo para armar tus primeras 12 slides, o importa una presentación en JSON.
+            Crea un brief nuevo para armar tus primeras 12 slides, o importa una presentación en
+            .json o un guion en .md.
           </p>
           <button
             type="button"
@@ -129,6 +135,15 @@ export function SavedDecksView({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
+                      onClick={() => setPendingCustomize(rec)}
+                      aria-label={`Personalizar ${rec.deck.presentation.product}`}
+                      title="Personalizar para prospecto"
+                      className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-colors"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => onCloneRecord(rec.id)}
                       aria-label={`Duplicar ${rec.deck.presentation.product}`}
                       title="Duplicar presentación"
@@ -161,6 +176,16 @@ export function SavedDecksView({
         onConfirm={() => {
           if (pendingDelete) onDeleteRecord(pendingDelete.id);
           setPendingDelete(null);
+        }}
+      />
+
+      <ProspectoModal
+        open={pendingCustomize !== null}
+        productTitle={pendingCustomize?.deck.presentation.title ?? ''}
+        onCancel={() => setPendingCustomize(null)}
+        onConfirm={(values: ProspectoValues) => {
+          if (pendingCustomize) onCustomizeRecord(pendingCustomize.id, values);
+          setPendingCustomize(null);
         }}
       />
     </div>

@@ -45,12 +45,12 @@ Objetivo: renovar la identidad visual de toda la aplicación para que se vea mod
 
 ---
 
-## v1.4.0 — Productividad Comercial e Intercambio
+## v1.4.0 — Productividad Comercial e Intercambio *(Completado)*
 
 Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de archivos entre socios.
-- **Personalización rápida por prospecto:** duplicar y renombrar un deck en segundos para ajustar precio, objeciones y nombre de empresa (el clonado base ya está en `v1.1.0`).
-- **Importar archivos externos (`.json` y `.md`):** subir un archivo JSON de presentación *(disponible desde v1.1.0)* o un manual Markdown generado previamente para editarlo visualmente sin copiar y pegar.
-- **Plantillas de Brief por industria LATAM:** presets iniciales para Inmobiliaria/PropTech, Salud/Clínicas, Logística/Distribución y Servicios B2B.
+- **Personalización rápida por prospecto *(disponible)*:** crea una copia del deck en segundos para un prospecto: reemplaza los marcadores `[EMPRESA]`, `[PRECIO]` y `[OBJECION]` en el brief y las slides, y renombra el título con la empresa.
+- **Importar archivos externos (`.json` y `.md`) *(disponible)*:** subir un archivo JSON de presentación o un Guion Markdown exportado por Zent y editarlo visualmente sin copiar y pegar (round-trip completo).
+- **Plantillas de Brief por industria LATAM *(disponible)*:** presets editables para Inmobiliaria/PropTech, Salud/Clínicas, Logística/Distribución y Servicios B2B, con marcadores por completar (contenido genérico, sin datos de clientes).
 
 ---
 

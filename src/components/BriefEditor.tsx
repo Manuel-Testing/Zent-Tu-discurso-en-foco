@@ -6,6 +6,7 @@ import {
   BriefExtraction,
   parseDocumentToBrief,
 } from '../utils/documentTranslator';
+import { BRIEF_TEMPLATES, BriefTemplate } from '../utils/briefTemplates';
 import { generateLocalPresentationDeck } from '../utils/localGenerators';
 
 interface BriefEditorProps {
@@ -20,7 +21,15 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
   const [rawBriefText, setRawBriefText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [extraction, setExtraction] = useState<BriefExtraction | null>(null);
+  const [pendingTemplate, setPendingTemplate] = useState<BriefTemplate | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const applyTemplate = () => {
+    if (!pendingTemplate) return;
+    setBrief(JSON.parse(JSON.stringify(pendingTemplate.brief)) as ProductBrief);
+    setPendingTemplate(null);
+    setErrorMessage(null);
+  };
 
   const updateListField = (
     field: 'painPoints' | 'features' | 'objections' | 'differentiators',
@@ -148,6 +157,59 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
           </button>
         </div>
       </div>
+
+      {mode === 'form' && (
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel px-5 py-4 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Plantillas de industria:
+            </span>
+            {BRIEF_TEMPLATES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setPendingTemplate(t)}
+                title={t.description}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  pendingTemplate?.id === t.id
+                    ? 'border-blue-700 bg-blue-50 text-blue-800 dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-200'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-700'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {pendingTemplate && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 px-3 py-2">
+              <p className="text-xs text-blue-900 dark:text-blue-200">
+                ¿Reemplazar el brief actual con «{pendingTemplate.label}»? El contenido es genérico
+                de la industria, con marcadores [EMPRESA], [PRECIO] y [OBJECION] por completar.
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingTemplate(null)}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={applyTemplate}
+                  className="rounded-lg zent-btn-primary px-3 py-1.5 text-xs font-semibold"
+                >
+                  Aplicar plantilla
+                </button>
+              </div>
+            </div>
+          )}
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Contenido genérico de la industria (sin datos de clientes): revísalo y ajústalo antes de
+            crear la presentación.
+          </p>
+        </div>
+      )}
 
       {errorMessage && (
         <div
