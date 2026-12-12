@@ -409,7 +409,6 @@ const FIELD_LABELS: Record<keyof ProductBrief, string> = {
 export function parseDocumentToBrief(raw: string): BriefExtraction {
   // 1) Formato etiquetado clásico (100% compatible con versiones anteriores).
   const labeled = parseRawBriefText(raw);
-  const labeledUsed = labeled.productName !== 'Producto B2B' || labeled.description !== '';
 
   // 2) Extracción por estructura de documento.
   const { title, sections } = buildSections(raw);
@@ -578,8 +577,9 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
     brief.description = `${brief.productName}: solución diseñada para ${brief.targetAudience || 'equipos que buscan ordenar su operación'}.`;
   }
 
-  // 4) Fusión con el formato etiquetado (lo etiquetado tiene prioridad).
-  if (labeledUsed) {
+  // 4) Fusión con el formato etiquetado (lo etiquetado tiene prioridad campo
+  //    a campo; los valores por defecto del parser etiquetado no pisan al doc).
+  {
     const merge = (value: string, fallback: string) => (value.trim() ? value.trim() : fallback);
     brief.productName = merge(labeled.productName === 'Producto B2B' ? '' : labeled.productName, brief.productName);
     brief.description = merge(labeled.description, brief.description);
@@ -593,7 +593,7 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
     brief.differentiators = labeled.differentiators.length ? labeled.differentiators : brief.differentiators;
     brief.hasLiveDemo = labeled.hasLiveDemo;
     brief.hasRealScreenshots = labeled.hasRealScreenshots;
-    brief.screenshotsDescription = labeled.screenshotsDescription;
+    brief.screenshotsDescription = merge(labeled.screenshotsDescription, brief.screenshotsDescription);
     brief.allowTechnicalJargon = labeled.allowTechnicalJargon;
   }
 
