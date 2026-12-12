@@ -40,7 +40,7 @@ Objetivo: fortalecer la entrega visual al cliente final con activos propios y ex
 ## v1.3.0 — Interfaz Amigable y Futurista *(Completado)*
 
 Objetivo: renovar la identidad visual de toda la aplicación para que se vea moderna, cercana y futurista, sin sacrificar claridad ni operación local.
-- **Nuevo sistema de diseño «Cristal Aurora» *(disponible)*:** paleta fría de aurora (hielo + violeta + cian), superficies de vidrio esmerilado, degradados en botones y marcas, tipografía Space Grotesk en títulos y micro-animaciones suaves; aplicado a barra lateral, barra superior, tarjetas, buscador, wizard, modales, modo presentación y guía de entrenamiento. Los slides exportados conservan su fidelidad de impresión.
+- **Nuevo sistema de diseño «Cristal Aurora» *(disponible)*:** paleta fría de aurora (hielo + violeta + cian), superficies de vidrio esmerilado, degradados en botones y marcas, tipografía Space Grotesk en títulos y micro-animaciones suaves; aplicado a barra lateral, barra superior, tarjetas, buscador, wizard, modales, editor de slides, editor de brief, modo presentación, guía de entrenamiento y vista JSON. Los slides exportados y las impresiones conservan su fidelidad (superficies sólidas y degradados legibles al imprimir).
 - **Estados vacíos y detalles con personalidad *(disponible)*:** iconos con degradado, fundidos de entrada, brillo de foco y barra de desplazamiento con degradado, en ambos temas (claro y oscuro).
 
 ---

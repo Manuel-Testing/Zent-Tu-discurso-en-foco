@@ -584,7 +584,7 @@ export function TrainingGuideView({
   return (
     <div className="space-y-6">
       {/* Workspace Toolbar (hidden on print) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4">
+      <div className="no-print flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel px-5 py-4">
         <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
           <button
             type="button"
@@ -673,7 +673,7 @@ export function TrainingGuideView({
       {subView === 'reader' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Sticky Table of Contents */}
-          <aside className="no-print lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden lg:sticky lg:top-20">
+          <aside className="no-print lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel overflow-hidden lg:sticky lg:top-20">
             <div className="border-b border-slate-200 dark:border-slate-800 px-4 py-3.5">
               <div className="font-display text-xs font-bold text-slate-900 dark:text-white">
                 Índice de la Guía
@@ -696,14 +696,14 @@ export function TrainingGuideView({
           </aside>
 
           {/* Main Readable Guide */}
-          <article className="print-container lg:col-span-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-7 sm:p-10">
+          <article className="print-container lg:col-span-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/5 dark:shadow-black/40 p-7 sm:p-10">
             <MarkdownReader markdown={markdown} searchQuery={searchQuery} />
           </article>
         </div>
       )}
 
       {subView === 'edit' && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel overflow-hidden">
           <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-3.5">
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
               Edición directa del manual en Markdown
@@ -725,7 +725,7 @@ export function TrainingGuideView({
 
       {subView === 'brief' && (
         <form onSubmit={handleGenerateGuide} className="max-w-5xl mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-5">
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                 Brief para Guía de Capacitación
@@ -811,7 +811,7 @@ export function TrainingGuideView({
           )}
 
           {briefInputMode === 'raw' ? (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <label className="block text-sm font-semibold text-slate-900 dark:text-white">
@@ -848,7 +848,7 @@ export function TrainingGuideView({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-6 space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+              <div className="lg:col-span-6 space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6">
                 <h3 className="font-display text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
                   01. Producto y Roles
                 </h3>
@@ -956,7 +956,7 @@ export function TrainingGuideView({
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+              <div className="lg:col-span-6 space-y-4 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6">
                 <h3 className="font-display text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
                   02. Rol 2, Fricciones y Glosario
                 </h3>
@@ -1030,7 +1030,7 @@ export function TrainingGuideView({
             </div>
           )}
 
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4">
+          <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 zent-panel px-6 py-4">
             <span className="text-xs text-slate-500 dark:text-slate-400">
               {briefInputMode === 'raw'
                 ? 'Analizamos el documento en tu navegador y rellenamos el formulario para que revises.'
