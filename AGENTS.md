@@ -12,7 +12,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 
 1. **Operación 100% local (sin claves de API):**
    - El sistema fue diseñado explícitamente para funcionar sin API keys externas ni llamadas a LLMs.
-   - Toda generación a partir de *briefs* se realiza de forma determinista en `src/utils/localGenerators.ts`.
+   - Toda generación a partir de *briefs* se realiza de forma determinista en `src/utils/localGenerators.ts`. La lectura de documentos (README/Project Brief/notas → brief comercial u operativo) vive en `src/utils/documentTranslator.ts`, que traduce jerga técnica a lenguaje de negocio y marca lo ausente como `[PENDIENTE]`.
    - **No reintroducir** pantallas de configuración de API keys ni dependencias obligatorias de IA en la nube, salvo que el usuario lo solicite de forma explícita y manteniendo el modo local como predeterminado.
 
 2. **Persistencia en `localStorage` (claves congeladas):**
@@ -66,18 +66,22 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     │   └── defaults.ts               # Plantillas vacías: EMPTY_GUIDE_BRIEF, EMPTY_PRODUCT_BRIEF y EMPTY_DECK
     ├── utils/
     │   ├── localGenerators.ts        # Parsers y generadores locales deterministas (slides + guías MD)
+    │   ├── documentTranslator.ts     # Traductor local documento→brief comercial/operativo (ES/EN, sin jerga)
     │   └── deckValidation.ts         # auditDeck(), toStrictOutputJson() y toMarkdownScript()
     └── components/
-        ├── Sidebar.tsx               # Menú lateral colapsable con acordeones (Presentaciones, Guías, Biblioteca)
+        ├── Sidebar.tsx               # Menú lateral colapsable con acordeones (Inicio, Presentaciones, Guías, Biblioteca)
         ├── DropdownMenu.tsx          # Selector desplegable accesible para saltar entre slides 01..12
         ├── SlideCanvas.tsx           # Lienzo 16:9 del editor, tabla comparativa Slide 7, Q&A Slide 10, editor inline
         ├── SlideVisualMockup.tsx     # Esquemas visuales dedicados por número de slide (1..12)
         ├── PresentationSlide.tsx     # Lámina de proyección 1280×720 con tipografía grande (sin chrome de edición)
         ├── PresentationMode.tsx      # Modo proyector: slide escalado a pantalla, FS nativa, clic/swipe, notas, vista general, cronómetro
-        ├── BriefEditor.tsx           # Formulario guiado + pegado de texto libre → generateLocalPresentationDeck
+        ├── HomeView.tsx              # Pantalla de Inicio: CTAs de creación y documentos recientes
+        ├── CreationWizard.tsx        # Wizard 3 pasos: Origen (documento/formulario/duplicar) → revisar brief → crear
+        ├── BriefEditor.tsx           # Formulario guiado + subir/pegar documento → documentTranslator → generateLocalPresentationDeck
+        ├── Toast.tsx                 # Aviso flotante de confirmación (crear/duplicar/eliminar)
         ├── JsonExportView.tsx        # Visor/Editor JSON estricto, exportador Markdown y auditoría de reglas
         ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario, editor MD e impresión PDF
-        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/eliminar)
+        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/duplicar/eliminar)
         ├── ConfirmDialog.tsx         # Modal reutilizable de confirmación para acciones destructivas
         ├── ErrorBoundary.tsx         # Red de seguridad global: errores de ejecución → mensaje claro (nunca pantalla en blanco)
         └── SystemHelpModal.tsx       # Modal de guía práctica accionado por el botón flotante '?'

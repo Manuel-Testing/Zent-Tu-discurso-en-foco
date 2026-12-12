@@ -1,5 +1,5 @@
-import { ProductBrief } from '../types';
-import { parseRawBriefText } from './localGenerators';
+import { ProductBrief, TrainingGuideBrief } from '../types';
+import { parseRawBriefText, parseRawGuideBriefText } from './localGenerators';
 
 /**
  * Traductor local de documentos (README.md, Project Brief, notas) → ProductBrief.
@@ -145,6 +145,7 @@ function splitTopLevelCommas(text: string): string[] {
 /* --------------------------- segmentación --------------------------- */
 
 interface DocSection {
+  title: string;
   norm: string;
   level: number;
   lines: string[];
@@ -183,6 +184,7 @@ function buildSections(raw: string): { title: string; sections: DocSection[] } {
       const text = mdHeading ? mdHeading[2] : numbered ? line.replace(/^\d+[.)]\s+/, '') : line.replace(/^[^\w\sáéíóúüñ]{1,4}\s+/i, '');
       preambleDone = true;
       current = {
+        title: text,
         norm: normalizeHeading(text),
         level: mdHeading ? mdHeading[1].length : numbered ? 1 : 2,
         lines: [],
@@ -205,13 +207,13 @@ function buildSections(raw: string): { title: string; sections: DocSection[] } {
       }
       // Párrafos previos a la primera sección (subtítulo/descripción inicial).
       if (!current) {
-        current = { norm: '(preámbulo)', level: 1, lines: [] };
+        current = { title: '(preámbulo)', norm: '(preámbulo)', level: 1, lines: [] };
         sections.push(current);
       }
     }
 
     if (!current) {
-      current = { norm: '(preámbulo)', level: 1, lines: [] };
+      current = { title: '(preámbulo)', norm: '(preámbulo)', level: 1, lines: [] };
       sections.push(current);
     }
     current.lines.push(line);
@@ -613,6 +615,180 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
     notes.push(`No aparecen en el documento: ${missingFields.join(', ')}.`);
   } else {
     notes.push('El documento cubre todos los campos del brief.');
+  }
+
+  return { brief, notes, missingFields };
+}
+
+/* --------------------- traductor documento → guía --------------------- */
+
+export interface GuideExtraction {
+  brief: TrainingGuideBrief;
+  notes: string[];
+  missingFields: string[];
+}
+
+const GUIDE_FIELD_LABELS: Record<keyof TrainingGuideBrief, string> = {
+  productName: 'Nombre del producto',
+  shortDescription: 'Descripción breve',
+  role1Name: 'Nombre del Rol 1',
+  role1Tasks: 'Tareas del Rol 1',
+  role2Name: 'Nombre del Rol 2',
+  role2Tasks: 'Tareas del Rol 2',
+  frictionPoints: 'Puntos de fricción comunes',
+  systemTerms: 'Términos del sistema',
+  supportChannel: 'Canal de soporte',
+  supportResponseTime: 'Tiempo de respuesta de soporte',
+};
+
+const ROLE_LABEL_BLOCKLIST = new Set(
+  [
+    'roles', 'rol', 'tareas', 'permisos', 'flujo', 'flujo de captacion', 'bodega', 'boveda',
+    'sello', 'auditoria', 'restauracion', 'incluye', 'excluye', 'privacidad', 'exportacion',
+    'busqueda', 'ficha', 'migracion', 'copias', 'calidad', 'notas', 'observaciones',
+  ].map((s) => stripAccents(s))
+);
+
+function extractRoles(sections: DocSection[]): Array<{ name: string; tasks: string[] }> {
+  const roles: Array<{ name: string; tasks: string[] }> = [];
+  const seen = new Set<string>();
+  for (const section of sections) {
+    if (!/equipo|roles?\b|team|usuarios|perfiles/.test(section.norm)) continue;
+    // Nombres de roles citados en el propio encabezado: "(Broker y Asesor)".
+    const paren = section.title.match(/\(([^)]+)\)/);
+    if (paren) {
+      for (const name of paren[1].split(/\s+y\s+|,/)) {
+        const cleanName = name.trim().replace(/^\p{Lu}/u, (c) => c.toUpperCase());
+        const key = stripAccents(cleanName.toLowerCase());
+        if (cleanName.length >= 3 && cleanName.length <= 24 && !ROLE_LABEL_BLOCKLIST.has(key) && !seen.has(key)) {
+          seen.add(key);
+          roles.push({ name: cleanName, tasks: [] });
+        }
+      }
+    }
+    for (const line of section.lines) {
+      const cleaned = stripInlineMarkdown(line.replace(/^\s*[-•*+]\s+/, ''));
+      const m = cleaned.match(/^([A-ZÁÉÍÓÚÑ][\wáéíóúñ]{1,20}(?: [A-ZÁÉÍÓÚÑ][\wáéíóúñ]{1,20})?):\s+(.{6,})$/);
+      if (!m) continue;
+      const label = m[1];
+      const key = stripAccents(label.toLowerCase());
+      const wordBlocked = label
+        .toLowerCase()
+        .split(/\s+/)
+        .some((w) => ROLE_LABEL_BLOCKLIST.has(stripAccents(w)));
+      if (wordBlocked) continue;
+      const tasks = toSentences(m[2].replace(/\.$/, ''))
+        .map((t) => truncateWords(stripInlineMarkdown(t), 14))
+        .filter(Boolean)
+        .slice(0, 5);
+      const existing = roles.find((r) => stripAccents(r.name.toLowerCase()) === key);
+      if (existing) {
+        // Viñeta del rol citado en el encabezado: aporta sus tareas.
+        if (!existing.tasks.length) existing.tasks = tasks;
+      } else if (roles.length < 2) {
+        seen.add(key);
+        roles.push({ name: label, tasks });
+      }
+    }
+    if (roles.length >= 2) return roles;
+  }
+  return roles;
+}
+
+function extractSystemTerms(commercial: ProductBrief): string[] {
+  const terms: string[] = [commercial.productName];
+  for (const feature of commercial.features) {
+    const label = feature.split(':')[0]?.trim() ?? '';
+    const words = label.split(/\s+/).length;
+    if (label && words <= 4 && label.length <= 30) terms.push(label);
+  }
+  return dedupe(terms.filter(Boolean)).slice(0, 8);
+}
+
+/** Convierte un documento (README, Project Brief) en un brief de guía operativa. */
+export function parseDocumentToGuideBrief(raw: string): GuideExtraction {
+  const labeled = parseRawGuideBriefText(raw);
+  const commercial = parseDocumentToBrief(raw);
+  const { title, sections } = buildSections(raw);
+
+  const brief: TrainingGuideBrief = {
+    productName: '',
+    shortDescription: '',
+    role1Name: '',
+    role1Tasks: [],
+    role2Name: '',
+    role2Tasks: [],
+    frictionPoints: [],
+    systemTerms: [],
+    supportChannel: '',
+    supportResponseTime: '',
+  };
+
+  const notes: string[] = [];
+  const filled: string[] = [];
+
+  if (title) {
+    brief.productName = truncateWords(title.replace(/^(?:project\s+brief|brief)\s*[:\-–—]\s*/i, ''), 8);
+    filled.push(GUIDE_FIELD_LABELS.productName);
+    notes.push(`Nombre detectado del título: «${brief.productName}»`);
+  }
+  if (commercial.brief.description) {
+    brief.shortDescription = truncateWords(commercial.brief.description, 32);
+    filled.push(GUIDE_FIELD_LABELS.shortDescription);
+  }
+
+  const roles = extractRoles(sections);
+  if (roles[0]) {
+    brief.role1Name = roles[0].name;
+    brief.role1Tasks = roles[0].tasks;
+    filled.push(GUIDE_FIELD_LABELS.role1Name);
+  }
+  if (roles[1]) {
+    brief.role2Name = roles[1].name;
+    brief.role2Tasks = roles[1].tasks;
+    filled.push(GUIDE_FIELD_LABELS.role2Name);
+  }
+
+  if (commercial.brief.painPoints.length) {
+    brief.frictionPoints = commercial.brief.painPoints.slice(0, 4);
+    filled.push(GUIDE_FIELD_LABELS.frictionPoints);
+  }
+
+  const terms = extractSystemTerms(commercial.brief);
+  if (terms.length > 1) {
+    brief.systemTerms = terms;
+    filled.push(GUIDE_FIELD_LABELS.systemTerms);
+  }
+
+  // Compatibilidad con el formato etiquetado (tiene prioridad si trae datos).
+  const mergeText = (value: string, fallback: string) => (value.trim() ? value.trim() : fallback);
+  brief.productName = mergeText(labeled.productName === 'Tu Plataforma' ? '' : labeled.productName, brief.productName);
+  brief.shortDescription = mergeText(labeled.shortDescription, brief.shortDescription);
+  brief.role1Name = mergeText(labeled.role1Name === 'Rol 1' ? '' : labeled.role1Name, brief.role1Name);
+  brief.role2Name = mergeText(labeled.role2Name === 'Rol 2' ? '' : labeled.role2Name, brief.role2Name);
+  brief.role1Tasks = labeled.role1Tasks.length ? labeled.role1Tasks : brief.role1Tasks;
+  brief.role2Tasks = labeled.role2Tasks.length ? labeled.role2Tasks : brief.role2Tasks;
+  brief.frictionPoints = labeled.frictionPoints.length ? labeled.frictionPoints : brief.frictionPoints;
+  brief.systemTerms = labeled.systemTerms.length ? labeled.systemTerms : brief.systemTerms;
+  brief.supportChannel = mergeText(labeled.supportChannel, brief.supportChannel);
+  brief.supportResponseTime = mergeText(labeled.supportResponseTime, brief.supportResponseTime);
+
+  const missingFields: string[] = [];
+  if (!brief.shortDescription) missingFields.push(GUIDE_FIELD_LABELS.shortDescription);
+  if (!brief.role1Name) missingFields.push(GUIDE_FIELD_LABELS.role1Name);
+  if (!brief.role1Tasks.length) missingFields.push(GUIDE_FIELD_LABELS.role1Tasks);
+  if (!brief.frictionPoints.length) missingFields.push(GUIDE_FIELD_LABELS.frictionPoints);
+  if (!brief.systemTerms.length) missingFields.push(GUIDE_FIELD_LABELS.systemTerms);
+  if (!brief.supportChannel) missingFields.push(GUIDE_FIELD_LABELS.supportChannel);
+  if (!brief.supportResponseTime) missingFields.push(GUIDE_FIELD_LABELS.supportResponseTime);
+
+  if (filled.length) {
+    notes.push(`Detectamos ${dedupe(filled).length} campos del documento: ${dedupe(filled).join(', ')}.`);
+  }
+  if (missingFields.length) {
+    notes.push(`No aparecen en el documento: ${missingFields.join(', ')}.`);
+  } else {
+    notes.push('El documento cubre todos los campos de la guía.');
   }
 
   return { brief, notes, missingFields };
