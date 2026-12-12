@@ -37,7 +37,15 @@ Objetivo: fortalecer la entrega visual al cliente final con activos propios y ex
 
 ---
 
-## v1.3.0 — Productividad Comercial e Intercambio
+## v1.3.0 — Interfaz Amigable y Futurista *(Próxima)*
+
+Objetivo: renovar la identidad visual de toda la aplicación para que se vea moderna, cercana y futurista, sin sacrificar claridad ni operación local.
+- **Nuevo sistema de diseño *(pendiente)*:** paleta, tipografía, superficies (vidrio/degradados), iconografía y micro-animaciones definidos con el usuario; se aplican a barra lateral, barra superior, tarjetas, editor de slides, modo presentación y guía de entrenamiento.
+- **Estados vacíos y detalles con personalidad *(pendiente)*:** acentos ilustrados en biblioteca vacía, buscador, botones primarios y transiciones suaves.
+
+---
+
+## v1.4.0 — Productividad Comercial e Intercambio
 
 Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de archivos entre socios.
 - **Personalización rápida por prospecto:** duplicar y renombrar un deck en segundos para ajustar precio, objeciones y nombre de empresa (el clonado base ya está en `v1.1.0`).
@@ -46,16 +54,10 @@ Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de 
 
 ---
 
-## v1.4.0 — Colaboración y Respaldo Opcional en la Nube
+## v1.5.0 — Colaboración y Respaldo Opcional en la Nube
 
 Objetivo: permitir que equipos de ventas compartan presentaciones y mantengan sincronización entre dispositivos cuando así lo decidan.
 - **Respaldo multi-dispositivo opcional:** sincronización bajo demanda manteniendo la operación local como respaldo inmediato.
 - **Enlaces de solo lectura para prospectos:** modo compartir para enviar una presentación o guía de capacitación lista para revisar desde el navegador.
 - **Historial de versiones por deck:** guardar puntos de control antes de reuniones importantes.
 
----
-
-## v1.5.0 — Asistencia Inteligente Opcional
-
-Objetivo: sumar capacidades generativas avanzadas sin comprometer la autonomía sin conexión.
-- **Redacción asistida opcional:** mejora de objeciones, adaptación de tono por cargo del decisor (Gerencia vs. Operación) y traducción automática entre español neutro y variantes regionales, siempre manteniendo el motor local `v1.0.0` disponible sin API keys.
