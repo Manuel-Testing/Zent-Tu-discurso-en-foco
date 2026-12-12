@@ -102,6 +102,9 @@ export function toStrictOutputJson(deck: PresentationDeck): string {
     if (s.cta_label) {
       base.cta_label = s.cta_label;
     }
+    if (s.image) {
+      base.image = s.image;
+    }
     return base;
   });
 
