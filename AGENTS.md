@@ -67,6 +67,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     ├── utils/
     │   ├── localGenerators.ts        # Parsers y generadores locales deterministas (slides + guías MD)
     │   ├── documentTranslator.ts     # Traductor local documento→brief comercial/operativo (ES/EN, sin jerga)
+    │   ├── importValidation.ts       # parseImportedDeck(): validación/normalización de JSON importado
     │   └── deckValidation.ts         # auditDeck(), toStrictOutputJson() y toMarkdownScript()
     └── components/
         ├── Sidebar.tsx               # Menú lateral colapsable con acordeones (Inicio, Presentaciones, Guías, Biblioteca)

@@ -23,7 +23,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 
 ## 2. Funcionalidades principales (`v1.0.0`)
 
-- **Barra lateral colapsable y buscador global:** Navegación rápida desde la pantalla de Inicio (dashboard) entre presentaciones guardadas, creación de nuevos briefs, salida JSON, guía de capacitación y biblioteca de documentos. Incluye duplicar presentaciones, toasts de confirmación y atajos de teclado (`←` `→` en el editor).
+- **Barra lateral colapsable y buscador global:** Navegación rápida desde la pantalla de Inicio (dashboard) entre presentaciones guardadas, creación de nuevos briefs, salida JSON, guía de capacitación y biblioteca de documentos. Incluye duplicar presentaciones, **importar presentaciones `.json`**, toasts de confirmación y atajos de teclado (`←` `→` en el editor).
 - **Visor de Presentaciones:**
   - Selector desplegable para saltar a cualquier slide (`01` a `12`) y controles `Anterior / Siguiente`.
   - **Edición en línea** directa sobre cada slide (título, subtítulo, puntos clave, notas del presentador y referencia visual).

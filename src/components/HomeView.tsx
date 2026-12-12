@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Clock, FileText, FolderOpen, Presentation, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, FileText, FolderOpen, Presentation, Sparkles, Upload } from 'lucide-react';
 import { SavedDeckRecord } from '../types';
 
 interface HomeViewProps {
@@ -6,6 +6,7 @@ interface HomeViewProps {
   guideProductName?: string;
   onCreatePresentation: () => void;
   onCreateGuide: () => void;
+  onImportClick: () => void;
   onSelectRecord: (rec: SavedDeckRecord) => void;
   onOpenGuide: () => void;
   onOpenLibrary: () => void;
@@ -25,6 +26,7 @@ export function HomeView({
   guideProductName,
   onCreatePresentation,
   onCreateGuide,
+  onImportClick,
   onSelectRecord,
   onOpenGuide,
   onOpenLibrary,
@@ -90,6 +92,17 @@ export function HomeView({
               </div>
             </div>
             <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-1 transition-all" />
+          </button>
+        </div>
+
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={onImportClick}
+            className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            ¿Ya tienes una presentación en JSON? Importar archivo
           </button>
         </div>
       </div>

@@ -41,7 +41,7 @@ Objetivo: fortalecer la entrega visual al cliente final con activos propios y ex
 
 Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de archivos entre socios.
 - **Personalización rápida por prospecto:** duplicar y renombrar un deck en segundos para ajustar precio, objeciones y nombre de empresa (el clonado base ya está en `v1.1.0`).
-- **Importar archivos externos (`.json` y `.md`):** subir un archivo JSON de presentación o un manual Markdown generado previamente para editarlo visualmente sin copiar y pegar.
+- **Importar archivos externos (`.json` y `.md`):** subir un archivo JSON de presentación *(disponible desde v1.1.0)* o un manual Markdown generado previamente para editarlo visualmente sin copiar y pegar.
 - **Plantillas de Brief por industria LATAM:** presets iniciales para Inmobiliaria/PropTech, Salud/Clínicas, Logística/Distribución y Servicios B2B.
 
 ---

@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+# Activos de clientes (capturas, logotipos, decks exportados): nunca al repo
+cliente-assets/
