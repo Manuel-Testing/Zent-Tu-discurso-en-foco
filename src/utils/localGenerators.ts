@@ -149,6 +149,8 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
   const objectionBullets =
     objections.length > 0
       ? objections.slice(0, 4).map((q) => {
+          // Si ya viene como "Pregunta → Respuesta", se usa tal cual.
+          if (q.includes('→')) return q;
           const cleanQ = q.endsWith('?') ? q : `${q}?`;
           return `${cleanQ} → [PENDIENTE: confirmar respuesta exacta según condiciones comerciales].`;
         })
