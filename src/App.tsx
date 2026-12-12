@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  FileDown,
   HelpCircle,
   Menu,
   Moon,
@@ -41,6 +42,9 @@ const HomeView = lazy(() =>
 );
 const JsonExportView = lazy(() =>
   import('./components/JsonExportView').then((m) => ({ default: m.JsonExportView }))
+);
+const PdfExportView = lazy(() =>
+  import('./components/PdfExportView').then((m) => ({ default: m.PdfExportView }))
 );
 const PresentationMode = lazy(() =>
   import('./components/PresentationMode').then((m) => ({ default: m.PresentationMode }))
@@ -111,6 +115,7 @@ export default function App() {
   const [guideSubView, setGuideSubView] = useState<GuideSubView>('reader');
   const [currentOrder, setCurrentOrder] = useState<number>(1);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [pdfOpen, setPdfOpen] = useState<boolean>(false);
   const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(
     null
   );
@@ -566,14 +571,24 @@ export default function App() {
               </button>
 
               {records.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsFullscreen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Play className="h-3.5 w-3.5" />
-                  Presentar
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setPdfOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <FileDown className="h-3.5 w-3.5" />
+                    Exportar PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsFullscreen(true)}
+                    className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    Presentar
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -827,8 +842,14 @@ export default function App() {
         </Suspense>
       )}
 
+      {pdfOpen && activeRecord && (
+        <Suspense fallback={null}>
+          <PdfExportView deck={activeDeck} onClose={() => setPdfOpen(false)} />
+        </Suspense>
+      )}
+
       {/* Minimalist floating system info button */}
-      {!isFullscreen && (
+      {!isFullscreen && !pdfOpen && (
         <button
           type="button"
           onClick={() => setHelpOpen(true)}

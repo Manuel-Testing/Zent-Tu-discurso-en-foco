@@ -78,6 +78,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── SlideImage.tsx            # Zona visual con imagen real del cliente (sustituye al mockup)
         ├── PresentationSlide.tsx     # Lámina de proyección 1280×720 con tipografía grande (sin chrome de edición)
         ├── PresentationMode.tsx      # Modo proyector: slide escalado a pantalla, FS nativa, clic/swipe, notas, vista general, cronómetro
+        ├── PdfExportView.tsx         # Exportación PDF apaisado: páginas 16:9 exactas (13.33in × 7.5in) ± páginas de notas
         ├── HomeView.tsx              # Pantalla de Inicio: CTAs de creación y documentos recientes
         ├── CreationWizard.tsx        # Wizard 3 pasos: Origen (documento/formulario/duplicar) → revisar brief → crear
         ├── BriefEditor.tsx           # Formulario guiado + subir/pegar documento → documentTranslator → generateLocalPresentationDeck
