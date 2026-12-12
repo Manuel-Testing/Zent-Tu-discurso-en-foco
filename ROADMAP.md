@@ -29,11 +29,11 @@ Objetivo: "de la idea a la presentación en 2 minutos", sin fricción y sin jerg
 
 ---
 
-## v1.2.0 — Identidad Visual y Exportación de Láminas
+## v1.2.0 — Identidad Visual y Exportación de Láminas *(Completado)*
 
 Objetivo: fortalecer la entrega visual al cliente final con activos propios y exportación directa del deck.
 - **Activos visuales propios por cliente *(disponible)*:** subir, cambiar y quitar imágenes reales (logotipo, capturas del producto) desde el editor de cada slide; se comprimen localmente y sustituyen al mockup en el editor y en modo Presentar. La imagen viaja con el deck al duplicar, exportar/importar JSON.
-- **Exportar Presentación (12 Slides) a PDF apaisado *(pendiente)*:** vista de impresión dedicada donde cada slide ocupa exactamente una página horizontal 16:9 (opcionalmente con o sin notas del presentador).
+- **Exportar Presentación (12 Slides) a PDF apaisado *(disponible)*:** vista de impresión dedicada donde cada slide ocupa exactamente una página horizontal 16:9 (13.33in × 7.5in, salida vectorial), con opción de intercalar páginas de notas del presentador. El PDF se guarda desde el diálogo del navegador con el nombre del producto.
 
 ---
 
