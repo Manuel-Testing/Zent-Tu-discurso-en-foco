@@ -51,6 +51,10 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 - **Eliminación de presentaciones y guías:**
   - Botones de eliminar con **confirmación** en la Biblioteca de presentaciones y en la barra de herramientas de la Guía de Capacitación.
   - La biblioteca puede quedar **vacía** (sin restaurar nada automáticamente), con opción para crear una nueva presentación.
+- **Productividad comercial:**
+  - **Personalización rápida por prospecto:** crea en segundos una copia del deck para un prospecto: reemplaza los marcadores `[EMPRESA]`, `[PRECIO]` y `[OBJECION]` en el brief y las slides, y renombra el título con la empresa.
+  - **Importar archivos externos:** sube un `.json` de presentación o un Guion Markdown `.md` y edítalo visualmente, sin copiar y pegar.
+  - **Plantillas de Brief por industria LATAM:** puntos de partida editables para Inmobiliaria/PropTech, Salud/Clínicas, Logística/Distribución y Servicios B2B (contenido genérico con marcadores, sin datos de clientes).
   - La guía eliminada deja un **estado vacío** desde donde puedes crear una nueva desde brief.
 
 ---
