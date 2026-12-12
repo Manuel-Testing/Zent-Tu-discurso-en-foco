@@ -78,7 +78,7 @@ export function SlideCanvas({
 
   if (isEditing && onUpdateSlide) {
     return (
-      <div className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 transition-colors">
+      <div className="w-full rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6 space-y-5 transition-colors">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
           <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
             <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
@@ -273,7 +273,7 @@ export function SlideCanvas({
   }
 
   return (
-    <div className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between transition-all duration-200 min-h-[430px] p-7 lg:p-9">
+    <div className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/5 dark:shadow-black/40 flex flex-col justify-between transition-all duration-200 min-h-[430px] p-7 lg:p-9">
       {/* Top quiet metadata bar */}
       <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">

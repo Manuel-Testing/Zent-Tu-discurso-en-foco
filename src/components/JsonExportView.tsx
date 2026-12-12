@@ -96,7 +96,7 @@ export function JsonExportView({
   return (
     <div className="max-w-6xl mx-auto grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Left: Code & Export */}
-      <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+      <div className="lg:col-span-8 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel overflow-hidden flex flex-col">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4">
           <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             <button
@@ -225,7 +225,7 @@ export function JsonExportView({
 
       {/* Right: Rules Audit */}
       <div className="lg:col-span-4 space-y-4">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
               Auditoría de Reglas
