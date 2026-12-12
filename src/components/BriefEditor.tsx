@@ -98,7 +98,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
   return (
     <form onSubmit={handleGenerate} className="max-w-5xl mx-auto space-y-6">
       {/* Top Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-5">
         <div>
           <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
             Brief Comercial B2B
@@ -119,7 +119,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
               onClick={() => setMode('form')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 mode === 'form'
-                  ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm'
+                  ? 'zent-panel-deep text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -130,7 +130,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
               onClick={() => setMode('raw')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 mode === 'raw'
-                  ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm'
+                  ? 'zent-panel-deep text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -185,7 +185,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
       )}
 
       {mode === 'raw' ? (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <label className="block text-sm font-semibold text-slate-900 dark:text-white">
@@ -223,7 +223,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Core Context */}
-          <div className="lg:col-span-6 space-y-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+          <div className="lg:col-span-6 space-y-5 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6">
             <h2 className="font-display text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
               01. Contexto Comercial
             </h2>
@@ -280,7 +280,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
                       onClick={() => setBrief({ ...brief, tone: t })}
                       className={`flex-1 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap ${
                         brief.tone === t
-                          ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm'
+                          ? 'zent-panel-deep text-slate-900 dark:text-white shadow-sm'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
@@ -363,7 +363,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
           </div>
 
           {/* Right Column: Lists */}
-          <div className="lg:col-span-6 space-y-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+          <div className="lg:col-span-6 space-y-5 rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6">
             <h2 className="font-display text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
               02. Dolor, Valor y Objeciones
             </h2>
@@ -436,7 +436,7 @@ export function BriefEditor({ initialBrief, initialMode = 'form', onDeckGenerate
       )}
 
       {/* Submit Bar */}
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-4">
+      <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 zent-panel px-6 py-4">
         <div className="text-xs text-slate-500 dark:text-slate-400">
           {mode === 'raw'
             ? 'Analizamos el documento en tu navegador (sin enviarlo a ningún servidor) y rellenamos el formulario para que revises.'

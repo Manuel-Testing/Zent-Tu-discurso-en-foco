@@ -60,7 +60,7 @@ export function Sidebar({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
+    <div className="flex h-full flex-col justify-between zent-panel border-r border-slate-200 dark:border-slate-800">
       <div>
         {/* Brand Row */}
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4 py-3.5">
@@ -70,7 +70,7 @@ export function Sidebar({
               onSelectTab('inicio');
               onCloseMobile();
             }}
-            className="font-display text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
+            className="font-display text-base font-extrabold tracking-tight zent-gradient-text whitespace-nowrap"
           >
             Zent
           </button>

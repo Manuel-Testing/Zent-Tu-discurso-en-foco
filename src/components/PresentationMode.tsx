@@ -237,7 +237,7 @@ export function PresentationMode({
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-50 flex flex-col bg-slate-950 text-white select-none"
+      className="fixed inset-0 z-50 flex flex-col zent-aurora-dark text-white select-none"
     >
       {/* Área del slide (llena el alto disponible) */}
       <div

@@ -95,7 +95,7 @@ export function CreationWizard({ records, onDeckGenerated }: CreationWizardProps
             <button
               type="button"
               onClick={() => startFresh('raw')}
-              className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
+              className="group rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
                 <FileUp className="h-5 w-5" />
@@ -112,7 +112,7 @@ export function CreationWizard({ records, onDeckGenerated }: CreationWizardProps
             <button
               type="button"
               onClick={() => startFresh('form')}
-              className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
+              className="group rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-700 dark:bg-slate-600 text-white">
                 <ClipboardList className="h-5 w-5" />
@@ -135,7 +135,7 @@ export function CreationWizard({ records, onDeckGenerated }: CreationWizardProps
                 }
               }}
               disabled={records.length === 0}
-              className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-6 text-left hover:border-blue-400 dark:hover:border-blue-600 hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-700 text-white">
                 <Copy className="h-5 w-5" />
@@ -152,7 +152,7 @@ export function CreationWizard({ records, onDeckGenerated }: CreationWizardProps
           </div>
 
           {records.length > 0 && (
-            <div id="wizard-duplicate-list" className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <div id="wizard-duplicate-list" className="rounded-xl border border-slate-200 dark:border-slate-800 zent-panel p-5">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Presentaciones guardadas — elige una para copiar su brief
               </h2>
