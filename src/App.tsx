@@ -19,6 +19,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DropdownMenu } from './components/DropdownMenu';
 import { GuideSubView, Sidebar, WorkspaceTab } from './components/Sidebar';
 import { SlideCanvas } from './components/SlideCanvas';
+import { Toast } from './components/Toast';
 import { EMPTY_DECK, EMPTY_GUIDE_BRIEF, EMPTY_PRODUCT_BRIEF } from './data/defaults';
 import { SLIDE_STRUCTURE_META } from './data/slideStructure';
 import {
@@ -31,8 +32,11 @@ import {
 import { auditDeck } from './utils/deckValidation';
 
 // Vistas cargadas bajo demanda para mantener el bundle principal ligero.
-const BriefEditor = lazy(() =>
-  import('./components/BriefEditor').then((m) => ({ default: m.BriefEditor }))
+const CreationWizard = lazy(() =>
+  import('./components/CreationWizard').then((m) => ({ default: m.CreationWizard }))
+);
+const HomeView = lazy(() =>
+  import('./components/HomeView').then((m) => ({ default: m.HomeView }))
 );
 const JsonExportView = lazy(() =>
   import('./components/JsonExportView').then((m) => ({ default: m.JsonExportView }))
@@ -102,10 +106,12 @@ function loadGuideState(): GuideContent | null {
 export default function App() {
   const [records, setRecords] = useState<SavedDeckRecord[]>(loadSavedRecords);
   const [activeId, setActiveId] = useState<string>(() => loadSavedRecords()[0]?.id ?? '');
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('presentacion');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('inicio');
   const [guideSubView, setGuideSubView] = useState<GuideSubView>('reader');
   const [currentOrder, setCurrentOrder] = useState<number>(1);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [notesExpanded, setNotesExpanded] = useState<boolean>(true);
@@ -238,6 +244,53 @@ export default function App() {
     }
   }, [guideState]);
 
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 3800);
+  };
+
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    },
+    []
+  );
+
+  // Atajos de teclado en el editor de slides (fuera de campos de texto).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isFullscreen) return; // PresentationMode maneja sus propias teclas.
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (activeTab !== 'presentacion' || activeDeck.slides.length === 0) return;
+      const last = activeDeck.slides.length;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setCurrentOrder((o) => Math.min(last, o + 1));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCurrentOrder((o) => Math.max(1, o - 1));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        setCurrentOrder(1);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        setCurrentOrder(last);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFullscreen, activeTab, activeDeck.slides.length]);
+
   const handleUpdateSlide = (updatedSlide: SlideData) => {
     if (!activeRecord) return;
     const updatedSlides = activeDeck.slides.map((s) =>
@@ -270,6 +323,7 @@ export default function App() {
     setActiveId(newRecord.id);
     setCurrentOrder(1);
     setActiveTab('presentacion');
+    showToast(`Presentación «${newDeck.presentation.product}» creada. Revisa los [PENDIENTE] antes de presentar.`);
   };
 
   const handleSelectRecord = (rec: SavedDeckRecord) => {
@@ -285,6 +339,28 @@ export default function App() {
       setActiveId(next[0]?.id ?? '');
       setCurrentOrder(1);
     }
+    showToast('Presentación eliminada de la biblioteca.');
+  };
+
+  const handleCloneRecord = (id: string) => {
+    const source = records.find((r) => r.id === id);
+    if (!source) return;
+    const now = new Date().toISOString();
+    const clone: SavedDeckRecord = {
+      id: `deck-${Date.now()}`,
+      createdAt: now,
+      updatedAt: now,
+      brief: JSON.parse(JSON.stringify(source.brief)) as ProductBrief,
+      deck: {
+        ...JSON.parse(JSON.stringify(source.deck)) as PresentationDeck,
+        presentation: {
+          ...source.deck.presentation,
+          title: `${source.deck.presentation.title} (copia)`,
+        },
+      },
+    };
+    setRecords((prev) => [clone, ...prev]);
+    showToast(`Copia de «${source.deck.presentation.product}» creada.`);
   };
 
   const handleDeleteGuide = () => {
@@ -308,17 +384,19 @@ export default function App() {
   }, [records.length, activeTab]);
 
   const currentSectionTitle =
-    activeTab === 'presentacion'
-      ? `${activeDeck.presentation.product} / Presentación`
-      : activeTab === 'guia'
-        ? guideState
-          ? `${guideState.brief.productName} / Guía de Uso`
-          : 'Guía de Capacitación'
-        : activeTab === 'brief'
-          ? 'Editor de Brief B2B'
-          : activeTab === 'json'
-            ? `${activeDeck.presentation.product} / Salida JSON`
-            : 'Documentos Guardados';
+    activeTab === 'inicio'
+      ? 'Inicio'
+      : activeTab === 'presentacion'
+        ? `${activeDeck.presentation.product} / Presentación`
+        : activeTab === 'guia'
+          ? guideState
+            ? `${guideState.brief.productName} / Guía de Uso`
+            : 'Guía de Capacitación'
+          : activeTab === 'brief'
+            ? 'Nueva presentación'
+            : activeTab === 'json'
+              ? `${activeDeck.presentation.product} / Salida JSON`
+              : 'Documentos Guardados';
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-200">
@@ -331,6 +409,7 @@ export default function App() {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onSelectGuideSubView={setGuideSubView}
+        onCreateGuide={handleCreateGuideFromBrief}
         records={records}
         activeDeckId={activeRecord?.id ?? ''}
         onSelectDeck={handleSelectRecord}
@@ -634,9 +713,24 @@ export default function App() {
               </div>
             ))}
 
+          {activeTab === 'inicio' && (
+            <HomeView
+              records={records}
+              guideProductName={guideState?.brief.productName}
+              onCreatePresentation={() => setActiveTab('brief')}
+              onCreateGuide={handleCreateGuideFromBrief}
+              onSelectRecord={handleSelectRecord}
+              onOpenGuide={() => {
+                setActiveTab('guia');
+                setGuideSubView('reader');
+              }}
+              onOpenLibrary={() => setActiveTab('guardadas')}
+            />
+          )}
+
           {activeTab === 'brief' && (
-            <BriefEditor
-              initialBrief={activeBrief}
+            <CreationWizard
+              records={records}
               onDeckGenerated={handleDeckGenerated}
             />
           )}
@@ -668,6 +762,7 @@ export default function App() {
               activeId={activeRecord?.id ?? ''}
               onSelectRecord={handleSelectRecord}
               onDeleteRecord={handleDeleteRecord}
+              onCloneRecord={handleCloneRecord}
               onCreateNew={() => setActiveTab('brief')}
             />
           )}
@@ -701,6 +796,8 @@ export default function App() {
       <Suspense fallback={null}>
         <SystemHelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
       </Suspense>
+
+      {toastMessage && <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />}
     </div>
   );
 }
