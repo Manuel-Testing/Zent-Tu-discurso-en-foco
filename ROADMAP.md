@@ -1,11 +1,11 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.0.0`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.4.0`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
 
-## v1.0.0 — Base Local Autónoma *(Versión Actual)*
+## v1.0.0 — Base Local Autónoma *(Fundación)*
 
 Plataforma completa lista para operar sin conexión a APIs externas ni claves de pago:
 - Identidad y sistema **Zent — Tu discurso, en foco** con interfaz minimalista estilo LMS/Notion.
@@ -17,7 +17,7 @@ Plataforma completa lista para operar sin conexión a APIs externas ni claves de
 
 ---
 
-## v1.1.0 — Creación Simple e Interfaz Mejorada *(Entregado en esta iteración)*
+## v1.1.0 — Creación Simple e Interfaz Mejorada *(Completado)*
 
 Objetivo: "de la idea a la presentación en 2 minutos", sin fricción y sin jerga.
 - **Traductor local documento → brief comercial:** lee README/Project Brief/notas (`.md`/`.txt`), detecta secciones en español e inglés, traduce jerga técnica a lenguaje de negocio y marca lo ausente como `[PENDIENTE]` sin inventar datos. Compatible con el formato etiquetado `Campo: valor`.
@@ -45,7 +45,7 @@ Objetivo: renovar la identidad visual de toda la aplicación para que se vea mod
 
 ---
 
-## v1.4.0 — Productividad Comercial e Intercambio *(Completado)*
+## v1.4.0 — Productividad Comercial e Intercambio *(Completado — versión actual)*
 
 Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de archivos entre socios.
 - **Personalización rápida por prospecto *(disponible)*:** crea una copia del deck en segundos para un prospecto: reemplaza los marcadores `[EMPRESA]`, `[PRECIO]` y `[OBJECION]` en el brief y las slides, y renombra el título con la empresa.
@@ -54,10 +54,10 @@ Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de 
 
 ---
 
-## v1.5.0 — Colaboración y Respaldo Opcional en la Nube
+## v1.5.0 — Colaboración y Respaldo *(Uso personal — pendiente)*
 
-Objetivo: permitir que equipos de ventas compartan presentaciones y mantengan sincronización entre dispositivos cuando así lo decidan.
-- **Respaldo multi-dispositivo opcional:** sincronización bajo demanda manteniendo la operación local como respaldo inmediato.
-- **Enlaces de solo lectura para prospectos:** modo compartir para enviar una presentación o guía de capacitación lista para revisar desde el navegador.
-- **Historial de versiones por deck:** guardar puntos de control antes de reuniones importantes.
+Objetivo: compartir material con prospectos y proteger el trabajo propio, acorde a la naturaleza del producto (herramienta personal, no SaaS; sin servicios de nube obligatorios).
+- **Vista de solo lectura para prospectos:** generar un archivo HTML portable (o modo compartir) para enviar la presentación o guía lista para revisar desde el navegador.
+- **Historial de versiones por deck:** guardar puntos de control antes de reuniones importantes y poder volver atrás.
+- **Respaldo manual a archivo:** exportar e importar todo el trabajo (decks, guías y plantillas) en un solo archivo guardable donde se quiera (USB, nube personal, etc.).
 

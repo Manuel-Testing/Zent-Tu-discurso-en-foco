@@ -1,10 +1,12 @@
 # AGENTS.md — Guía de Continuidad para Agentes de IA
 
 **Proyecto:** Zent — Tu discurso, en foco  
-**Versión actual:** `v1.0.0`  
+**Versión actual:** `v1.4.0`  
 **Stack:** React 19 + Vite 8 + Tailwind CSS v4 + TypeScript + Express + Lucide React + Motion
 
 Este documento existe para que cualquier agente de IA o desarrollador que retome el repositorio comprenda de inmediato la arquitectura, las reglas editoriales, las decisiones de diseño ya tomadas y los límites que **no deben romperse**.
+
+**Naturaleza del producto:** herramienta **personal de uso comercial interno** — no es un SaaS ni se comercializa el sistema. Las decisiones de producto deben servir al uso diario de su propietario (crear, presentar y compartir material con prospectos), sin multi-tenant, suscripciones ni servicios de nube obligatorios. El flujo real de trabajo es: crear → personalizar por prospecto → editar → **proyectar en la reunión** → **exportar PDF** para compartir.
 
 ---
 
