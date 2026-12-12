@@ -1,6 +1,7 @@
 import { SlideData } from '../types';
 import { SLIDE_STRUCTURE_META } from '../data/slideStructure';
 import { renderTextWithPendingHighlight } from './SlideCanvas';
+import { SlideImage } from './SlideImage';
 import { SlideVisualMockup } from './SlideVisualMockup';
 
 export const SLIDE_DESIGN_WIDTH = 1280;
@@ -133,7 +134,11 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
           </div>
 
           <div className="col-span-5 flex flex-col justify-center">
-            <SlideVisualMockup slide={slide} productName={safeProduct} />
+            {slide.image ? (
+              <SlideImage slide={slide} />
+            ) : (
+              <SlideVisualMockup slide={slide} productName={safeProduct} />
+            )}
           </div>
         </div>
       )}

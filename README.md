@@ -23,6 +23,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 
 ## 2. Funcionalidades principales (`v1.0.0`)
 
+- **Imágenes reales en las slides:** sube, cambia o quita tu logotipo y capturas del producto desde el editor de cada slide (se comprimen automáticamente) y se ven en el editor y en modo Presentar.
 - **Barra lateral colapsable y buscador global:** Navegación rápida desde la pantalla de Inicio (dashboard) entre presentaciones guardadas, creación de nuevos briefs, salida JSON, guía de capacitación y biblioteca de documentos. Incluye duplicar presentaciones, **importar presentaciones `.json`**, toasts de confirmación y atajos de teclado (`←` `→` en el editor).
 - **Visor de Presentaciones:**
   - Selector desplegable para saltar a cualquier slide (`01` a `12`) y controles `Anterior / Siguiente`.

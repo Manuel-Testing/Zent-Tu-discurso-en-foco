@@ -31,6 +31,8 @@ export interface SlideData {
   visual_hint: string;
   comparison_rows?: ComparisonRow[];
   cta_label?: string;
+  /** Imagen real del cliente (data URL comprimida) que sustituye el mockup visual. */
+  image?: string;
 }
 
 export interface PresentationMeta {

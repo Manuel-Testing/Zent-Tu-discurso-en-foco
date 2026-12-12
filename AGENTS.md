@@ -67,6 +67,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     ├── utils/
     │   ├── localGenerators.ts        # Parsers y generadores locales deterministas (slides + guías MD)
     │   ├── documentTranslator.ts     # Traductor local documento→brief comercial/operativo (ES/EN, sin jerga)
+    │   ├── imageCompression.ts       # compressImageFile(): imágenes del cliente → data URL comprimida (1280px, WebP)
     │   ├── importValidation.ts       # parseImportedDeck(): validación/normalización de JSON importado
     │   └── deckValidation.ts         # auditDeck(), toStrictOutputJson() y toMarkdownScript()
     └── components/
@@ -74,6 +75,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── DropdownMenu.tsx          # Selector desplegable accesible para saltar entre slides 01..12
         ├── SlideCanvas.tsx           # Lienzo 16:9 del editor, tabla comparativa Slide 7, Q&A Slide 10, editor inline
         ├── SlideVisualMockup.tsx     # Esquemas visuales dedicados por número de slide (1..12)
+        ├── SlideImage.tsx            # Zona visual con imagen real del cliente (sustituye al mockup)
         ├── PresentationSlide.tsx     # Lámina de proyección 1280×720 con tipografía grande (sin chrome de edición)
         ├── PresentationMode.tsx      # Modo proyector: slide escalado a pantalla, FS nativa, clic/swipe, notas, vista general, cronómetro
         ├── HomeView.tsx              # Pantalla de Inicio: CTAs de creación y documentos recientes

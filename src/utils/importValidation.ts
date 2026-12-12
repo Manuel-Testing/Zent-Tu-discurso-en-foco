@@ -27,6 +27,9 @@ function normalizeSlide(raw: Partial<SlideData>, index: number): SlideData {
     presenter_notes: asString(raw.presenter_notes),
     visual_hint: asString(raw.visual_hint),
     ...(Array.isArray(raw.comparison_rows) ? { comparison_rows: raw.comparison_rows } : {}),
+    ...(typeof raw.image === 'string' && raw.image.startsWith('data:image/')
+      ? { image: raw.image }
+      : {}),
   };
 }
 
