@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.1`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.2`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -71,8 +71,14 @@ Objetivo: que la app funcione sin conexión después de la primera visita, se pu
 
 ---
 
-## v1.6.1 — Contenido completo en proyección y PDF *(Completado — versión actual)*
+## v1.6.1 — Contenido completo en proyección y PDF *(Completado)*
 
 Objetivo: que ninguna información se corte al proyectar ni al exportar.
 - **Auto-ajuste de láminas *(disponible)*:** si el contenido de una slide excede el lienzo 16:9 (títulos largos, subtítulos extensos, muchas objeciones), la escala de la lámina se reduce automáticamente hasta que todo quepa completo — en Presentar, en la vista general y en el PDF exportado se ve exactamente lo mismo, sin cortes.
+
+---
+
+## v1.6.2 — Corrección del auto-ajuste *(Completado — versión actual)*
+
+- **Escala exacta sin desbordes *(disponible)*:** el auto-ajuste de las láminas usa `transform: scale()` con compensación exacta de ancho/altura — el contenido encoge uniforme, sigue llenando la lámina y no se desborda por los bordes (corrección de la primera implementación con `zoom` CSS).
 
