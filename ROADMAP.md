@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.4.0`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.5.0`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -45,7 +45,7 @@ Objetivo: renovar la identidad visual de toda la aplicación para que se vea mod
 
 ---
 
-## v1.4.0 — Productividad Comercial e Intercambio *(Completado — versión actual)*
+## v1.4.0 — Productividad Comercial e Intercambio *(Completado)*
 
 Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de archivos entre socios.
 - **Personalización rápida por prospecto *(disponible)*:** crea una copia del deck en segundos para un prospecto: reemplaza los marcadores `[EMPRESA]`, `[PRECIO]` y `[OBJECION]` en el brief y las slides, y renombra el título con la empresa.
@@ -54,7 +54,7 @@ Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de 
 
 ---
 
-## v1.5.0 — Colaboración y Respaldo *(Completado)*
+## v1.5.0 — Colaboración y Respaldo *(Completado — versión actual)*
 
 Objetivo: compartir material con prospectos y proteger el trabajo propio, acorde a la naturaleza del producto (herramienta personal, no SaaS; sin servicios de nube obligatorios).
 - **Vista de solo lectura para prospectos *(disponible)*:** descarga un archivo HTML portable y autocontenido (sin internet) con las slides en modo lectura — nunca incluye notas del presentador — listo para enviar por WhatsApp o correo.

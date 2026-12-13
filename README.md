@@ -1,4 +1,4 @@
-# Zent — Tu discurso, en foco (`v1.4.0`)
+# Zent — Tu discurso, en foco (`v1.5.0`)
 
 Plataforma web interactiva diseñada para crear, editar, proyectar y exportar **presentaciones comerciales B2B de 12 slides** y **guías de capacitación paso a paso** pensadas para clientes y equipos operativos en Latinoamérica.
 
@@ -31,7 +31,8 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 2. **Personalizar:** copia del deck para un prospecto específico (empresa, precio y objeción) en segundos.
 3. **Editar:** en línea sobre cada slide, con imágenes reales del producto, auditoría de reglas y edición JSON directa.
 4. **Presentar:** modo proyector a pantalla completa con notas del presentador, cronómetro y vista general.
-5. **Compartir:** exportar el PDF apaisado (16:9 exacto, con o sin notas) y enviarlo al prospecto, tal como se proyectó.
+5. **Compartir:** exportar el PDF apaisado (16:9 exacto, con o sin notas) o el HTML de solo lectura, y enviarlo al prospecto tal como se proyectó.
+6. **Respaldar:** guardar puntos de control (historial de versiones) y descargar periódicamente un respaldo con todo el trabajo.
 
 ---
 
@@ -90,7 +91,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 ## 5. Arquitectura y archivos clave
 
 ```text
-├── package.json                      # Versión v1.4.0 y scripts de ejecución
+├── package.json                      # Versión v1.5.0 y scripts de ejecución
 ├── vite.config.ts                    # Configuración Vite con base '/zent/' en build y fallback 404.html
 ├── .github/workflows/deploy.yml      # Flujo automático de despliegue a GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000)
