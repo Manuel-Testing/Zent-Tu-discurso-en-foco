@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.0`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.1`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -63,9 +63,16 @@ Objetivo: compartir material con prospectos y proteger el trabajo propio, acorde
 
 ---
 
-## v1.6.0 — Offline e Instalable (PWA) + Pulido de Interfaz *(Completado — versión actual)*
+## v1.6.0 — Offline e Instalable (PWA) + Pulido de Interfaz *(Completado)*
 
 Objetivo: que la app funcione sin conexión después de la primera visita, se pueda instalar como programa nativo y luzca cuidada en cada detalle.
 - **Uso offline e instalable (PWA) *(disponible)*:** Service Worker propio (`public/sw.js`) que cachea el shell, los assets y las fuentes (caché primero, red primero en navegación con respaldo offline); manifest con iconos 192/512 para instalar Zent en PC o móvil como app nativa. Los datos siguen en `localStorage` (100% locales).
 - **Pulido de interfaz *(disponible)*:** micro-detalles del sistema «Cristal Aurora» — avisos con fundido, diálogos de confirmación con vidrio, tarjetas con elevación al pasar el cursor y botón de ayuda con brillo.
+
+---
+
+## v1.6.1 — Contenido completo en proyección y PDF *(Completado — versión actual)*
+
+Objetivo: que ninguna información se corte al proyectar ni al exportar.
+- **Auto-ajuste de láminas *(disponible)*:** si el contenido de una slide excede el lienzo 16:9 (títulos largos, subtítulos extensos, muchas objeciones), la escala de la lámina se reduce automáticamente hasta que todo quepa completo — en Presentar, en la vista general y en el PDF exportado se ve exactamente lo mismo, sin cortes.
 
