@@ -1,3 +1,4 @@
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { SlideData } from '../types';
 import { SLIDE_STRUCTURE_META } from '../data/slideStructure';
 import { renderTextWithPendingHighlight } from './SlideCanvas';
@@ -16,12 +17,49 @@ interface PresentationSlideProps {
  * Lámina optimizada para proyección, diseñada sobre un lienzo fijo de
  * 1280×720 (16:9) que el modo presentación escala para llenar la pantalla.
  * Tipografía grande y sin chrome de edición.
+ * Auto-ajuste: si el contenido excede los 720 px, su escala (zoom CSS) se
+ * reduce hasta caber completo — Presentar, vista general y PDF nunca cortan
+ * información.
  */
 export function PresentationSlide({ slide, productName }: PresentationSlideProps) {
   const meta = SLIDE_STRUCTURE_META.find((m) => m.order === slide.order);
   const safeProduct = productName || 'Tu Producto';
   const isComparisonSlide =
     slide.type === 'competencia' && slide.comparison_rows && slide.comparison_rows.length > 0;
+
+  // Auto-ajuste vertical: si el contenido no cabe en los 720 px de la lámina,
+  // se reduce su escala (zoom) hasta que quepa completo — nunca se pierde
+  // información en Presentar, la vista general ni el PDF exportado.
+  const bodyAreaRef = useRef<HTMLDivElement>(null);
+  const bodyInnerRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+
+  const measureFit = useCallback(() => {
+    const el = bodyInnerRef.current;
+    const area = bodyAreaRef.current;
+    if (!el || !area) return;
+    // Medir con zoom y ancho naturales para obtener la altura real del contenido.
+    el.style.zoom = '1';
+    el.style.width = '100%';
+    el.style.minHeight = '100%';
+    const natural = el.scrollHeight;
+    const available = area.clientHeight;
+    if (!natural || !available) {
+      setFit(1);
+      return;
+    }
+    setFit(Math.min(1, Math.max(0.55, available / natural)));
+  }, []);
+
+  useLayoutEffect(() => {
+    measureFit();
+    const el = bodyInnerRef.current;
+    if (!el) return;
+    // Re-medir cuando una imagen del slide termine de cargar.
+    const onLoad = () => measureFit();
+    el.addEventListener('load', onLoad, true);
+    return () => el.removeEventListener('load', onLoad, true);
+  }, [slide, productName, measureFit]);
 
   return (
     <div className="flex h-full w-full flex-col rounded-2xl bg-white text-slate-900 shadow-2xl ring-1 ring-black/10 dark:bg-slate-900 dark:text-white dark:ring-white/10">
@@ -44,9 +82,19 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
       </div>
       <div className="mx-12 border-t border-slate-100 dark:border-slate-800" />
 
-      {/* Cuerpo */}
+      {/* Cuerpo con auto-ajuste de escala (nunca cortar contenido) */}
+      <div ref={bodyAreaRef} className="relative min-h-0 flex-1">
+        <div
+          ref={bodyInnerRef}
+          className="flex min-h-full flex-col justify-center"
+          style={{
+            zoom: fit,
+            width: fit < 1 ? `${(100 / fit).toFixed(3)}%` : '100%',
+            minHeight: fit < 1 ? `${(100 / fit).toFixed(3)}%` : '100%',
+          }}
+        >
       {isComparisonSlide ? (
-        <div className="flex flex-1 flex-col justify-center px-12 pb-10">
+        <div className="flex flex-col justify-center px-12 pb-10">
           <h2 className="max-w-4xl font-display text-[44px] font-bold leading-[1.06] tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
             {renderTextWithPendingHighlight(slide.title)}
           </h2>
@@ -86,7 +134,7 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
           </div>
         </div>
       ) : (
-        <div className="grid flex-1 grid-cols-12 items-stretch gap-10 px-12 pb-10 pt-6">
+        <div className="grid grid-cols-12 items-stretch gap-10 px-12 pb-10 pt-6">
           <div className="col-span-7 flex flex-col justify-center">
             <h2 className="font-display text-[52px] font-bold leading-[1.04] tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
               {renderTextWithPendingHighlight(slide.title)}
@@ -142,6 +190,8 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
           </div>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

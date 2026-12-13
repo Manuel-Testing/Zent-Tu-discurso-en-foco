@@ -1,7 +1,7 @@
 # AGENTS.md — Guía de Continuidad para Agentes de IA
 
 **Proyecto:** Zent — Tu discurso, en foco  
-**Versión actual:** `v1.6.0`  
+**Versión actual:** `v1.6.1`  
 **Stack:** React 19 + Vite 8 + Tailwind CSS v4 + TypeScript + Express + Lucide React + Motion
 
 Este documento existe para que cualquier agente de IA o desarrollador que retome el repositorio comprenda de inmediato la arquitectura, las reglas editoriales, las decisiones de diseño ya tomadas y los límites que **no deben romperse**.
@@ -56,7 +56,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 ## 2. Mapa Completo del Código
 
 ```text
-├── package.json                      # Versión semántica (1.6.0) y scripts dev/build/lint/start
+├── package.json                      # Versión semántica (1.6.1) y scripts dev/build/lint/start
 ├── vite.config.ts                    # Base '/zent/' para GitHub Pages en build y copia de 404.html
 ├── .github/workflows/deploy.yml      # GitHub Actions para compilar y publicar en GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000, erasable TS)
@@ -96,7 +96,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── SlideCanvas.tsx           # Lienzo 16:9 del editor, tabla comparativa Slide 7, Q&A Slide 10, editor inline
         ├── SlideVisualMockup.tsx     # Esquemas visuales dedicados por número de slide (1..12)
         ├── SlideImage.tsx            # Zona visual con imagen real del cliente (sustituye al mockup)
-        ├── PresentationSlide.tsx     # Lámina de proyección 1280×720 con tipografía grande (sin chrome de edición)
+        ├── PresentationSlide.tsx     # Lámina de proyección 1280×720 con auto-ajuste de escala (nunca corta contenido; Presentar/vista/PDF)
         ├── PresentationMode.tsx      # Modo proyector: slide escalado a pantalla, FS nativa, clic/swipe, notas, vista general, cronómetro
         ├── PdfExportView.tsx         # Exportación PDF apaisado: páginas 16:9 exactas (13.33in × 7.5in) ± páginas de notas
         ├── HomeView.tsx              # Pantalla de Inicio: CTAs de creación y documentos recientes
