@@ -12,6 +12,7 @@ import {
   PanelLeftOpen,
   Play,
   Search,
+  Share2,
   Sun,
   X,
 } from 'lucide-react';
@@ -20,20 +21,28 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DropdownMenu } from './components/DropdownMenu';
 import { GuideSubView, Sidebar, WorkspaceTab } from './components/Sidebar';
 import { SlideCanvas } from './components/SlideCanvas';
+import { MAX_CHECKPOINTS } from './components/CheckpointsModal';
 import { Toast } from './components/Toast';
 import { EMPTY_DECK, EMPTY_GUIDE_BRIEF, EMPTY_PRODUCT_BRIEF } from './data/defaults';
 import { SLIDE_STRUCTURE_META } from './data/slideStructure';
 import {
+  DeckCheckpoint,
   PresentationDeck,
   ProductBrief,
   SavedDeckRecord,
   SlideData,
   TrainingGuideBrief,
 } from './types';
+import {
+  buildWorkspaceBackup,
+  mergeWorkspaceBackup,
+  parseWorkspaceBackup,
+} from './utils/backup';
 import { auditDeck } from './utils/deckValidation';
 import { parseImportedDeck } from './utils/importValidation';
 import { parseMarkdownScript } from './utils/markdownImport';
 import { buildProspectoRecord, ProspectoValues } from './utils/prospecto';
+import { buildShareHtml } from './utils/shareHtml';
 
 // Vistas cargadas bajo demanda para mantener el bundle principal ligero.
 const CreationWizard = lazy(() =>
@@ -72,6 +81,20 @@ function ViewFallback() {
 const STORAGE_KEY = 'decklatam_saved_decks_v1';
 const GUIDE_STORAGE_KEY = 'decklatam_training_guide_v1';
 const THEME_STORAGE_KEY = 'decklatam_theme_v1';
+const CHECKPOINTS_STORAGE_KEY = 'decklatam_checkpoints_v1';
+
+function loadCheckpoints(): Record<string, DeckCheckpoint[]> {
+  try {
+    const raw = localStorage.getItem(CHECKPOINTS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, DeckCheckpoint[]>;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // Sin historial guardado
+  }
+  return {};
+}
 
 interface GuideContent {
   brief: TrainingGuideBrief;
@@ -112,6 +135,7 @@ function loadGuideState(): GuideContent | null {
 
 export default function App() {
   const [records, setRecords] = useState<SavedDeckRecord[]>(loadSavedRecords);
+  const [checkpoints, setCheckpoints] = useState<Record<string, DeckCheckpoint[]>>(loadCheckpoints);
   const [activeId, setActiveId] = useState<string>(() => loadSavedRecords()[0]?.id ?? '');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('inicio');
   const [guideSubView, setGuideSubView] = useState<GuideSubView>('reader');
@@ -123,6 +147,7 @@ export default function App() {
   );
   const toastTimerRef = useRef<number | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  const restoreInputRef = useRef<HTMLInputElement | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [notesExpanded, setNotesExpanded] = useState<boolean>(true);
@@ -243,6 +268,14 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(CHECKPOINTS_STORAGE_KEY, JSON.stringify(checkpoints));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [checkpoints]);
+
+  useEffect(() => {
+    try {
       // Una guía sin contenido se persiste como eliminada para que el estado
       // vacío sobreviva a recargas del navegador.
       const payload =
@@ -346,6 +379,11 @@ export default function App() {
   const handleDeleteRecord = (id: string) => {
     const next = records.filter((r) => r.id !== id);
     setRecords(next);
+    setCheckpoints((prev) => {
+      const copy = { ...prev };
+      delete copy[id];
+      return copy;
+    });
     if (activeId === id) {
       setActiveId(next[0]?.id ?? '');
       setCurrentOrder(1);
@@ -382,6 +420,140 @@ export default function App() {
     setRecords((prev) => [customized, ...prev]);
     const nombre = values.empresa.trim() || 'prospecto';
     showToast(`Copia personalizada para ${nombre} creada.`);
+  };
+
+  // ---------- Historial de versiones (puntos de control) ----------
+
+  const handleSaveCheckpoint = (recordId: string, label: string) => {
+    const record = records.find((r) => r.id === recordId);
+    if (!record) return;
+    const list = checkpoints[recordId] ?? [];
+    if (list.length >= MAX_CHECKPOINTS) {
+      showToast(`Ya hay ${MAX_CHECKPOINTS} puntos de control. Elimina uno para guardar otro.`, 'error');
+      return;
+    }
+    const chk: DeckCheckpoint = {
+      id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      label,
+      createdAt: new Date().toISOString(),
+      brief: JSON.parse(JSON.stringify(record.brief)) as ProductBrief,
+      deck: JSON.parse(JSON.stringify(record.deck)) as PresentationDeck,
+    };
+    setCheckpoints((prev) => ({ ...prev, [recordId]: [...(prev[recordId] ?? []), chk] }));
+    showToast(`Punto de control «${label}» guardado.`);
+  };
+
+  const handleRestoreCheckpoint = (recordId: string, checkpointId: string) => {
+    const record = records.find((r) => r.id === recordId);
+    const list = checkpoints[recordId] ?? [];
+    const chk = list.find((c) => c.id === checkpointId);
+    if (!record || !chk) return;
+    const now = new Date().toISOString();
+    // El estado actual se guarda automáticamente antes de restaurar.
+    const safety: DeckCheckpoint = {
+      id: `chk-${Date.now()}-auto`,
+      label: 'Antes de restaurar',
+      createdAt: now,
+      brief: JSON.parse(JSON.stringify(record.brief)) as ProductBrief,
+      deck: JSON.parse(JSON.stringify(record.deck)) as PresentationDeck,
+    };
+    const merged = [...list, safety]
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(-MAX_CHECKPOINTS);
+    const restored: SavedDeckRecord = {
+      ...record,
+      brief: JSON.parse(JSON.stringify(chk.brief)) as ProductBrief,
+      deck: JSON.parse(JSON.stringify(chk.deck)) as PresentationDeck,
+      updatedAt: now,
+    };
+    setCheckpoints((prev) => ({ ...prev, [recordId]: merged }));
+    setRecords((prev) => prev.map((r) => (r.id === recordId ? restored : r)));
+    showToast(`Versión «${chk.label}» restaurada. Tu estado anterior quedó guardado.`);
+  };
+
+  const handleDeleteCheckpoint = (recordId: string, checkpointId: string) => {
+    setCheckpoints((prev) => ({
+      ...prev,
+      [recordId]: (prev[recordId] ?? []).filter((c) => c.id !== checkpointId),
+    }));
+    showToast('Punto de control eliminado.');
+  };
+
+  // ---------- Respaldo manual a archivo ----------
+
+  const handleExportBackup = () => {
+    const backup = buildWorkspaceBackup({
+      theme,
+      records,
+      checkpoints,
+      guide: guideState && guideState.markdown.trim() !== '' ? guideState : null,
+    });
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zent-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Respaldo descargado. Guárdalo en un lugar seguro (USB, Drive, tu nube personal).');
+  };
+
+  const handleRestoreBackupFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = typeof reader.result === 'string' ? reader.result : '';
+        const backup = parseWorkspaceBackup(text);
+        const merged = mergeWorkspaceBackup(
+          {
+            theme,
+            records,
+            checkpoints,
+            guide: guideState && guideState.markdown.trim() !== '' ? guideState : null,
+          },
+          backup
+        );
+        setRecords(merged.records);
+        setCheckpoints(merged.checkpoints);
+        if (backup.guide) setGuideState(merged.guide);
+        showToast(
+          `Respaldo restaurado: ${merged.addedDecks} nueva(s), ${merged.updatedDecks} actualizada(s), ${merged.addedCheckpoints} punto(s) de control.`
+        );
+      } catch (err) {
+        showToast(
+          `No se pudo restaurar: ${err instanceof Error ? err.message : 'archivo inválido.'}`,
+          'error'
+        );
+      }
+    };
+    reader.onerror = () => showToast('No se pudo leer el archivo.', 'error');
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  // ---------- Vista solo lectura para prospectos ----------
+
+  const handleShareHtml = () => {
+    const html = buildShareHtml(activeDeck);
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const slug =
+      activeDeck.presentation.product
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'presentacion';
+    a.download = `presentacion-${slug}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('HTML de solo lectura descargado, listo para enviar a tu prospecto.');
   };
 
   /** Importa un JSON de presentación (Salida JSON o paquete con brief). */
@@ -588,6 +760,14 @@ export default function App() {
 
               {records.length > 0 && (
                 <>
+                  <button
+                    type="button"
+                    onClick={handleShareHtml}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Compartir</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setPdfOpen(true)}
@@ -841,6 +1021,12 @@ export default function App() {
               onDeleteRecord={handleDeleteRecord}
               onCloneRecord={handleCloneRecord}
               onCustomizeRecord={handleCustomizeRecord}
+              checkpoints={checkpoints}
+              onSaveCheckpoint={handleSaveCheckpoint}
+              onRestoreCheckpoint={handleRestoreCheckpoint}
+              onDeleteCheckpoint={handleDeleteCheckpoint}
+              onExportBackup={handleExportBackup}
+              onRestoreBackupClick={() => restoreInputRef.current?.click()}
               onCreateNew={() => setActiveTab('brief')}
               onImportClick={() => importInputRef.current?.click()}
             />
@@ -889,6 +1075,15 @@ export default function App() {
         onChange={handleImportFile}
         className="hidden"
         aria-label="Importar archivo (.json o .md)"
+      />
+
+      <input
+        ref={restoreInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleRestoreBackupFile}
+        className="hidden"
+        aria-label="Restaurar respaldo"
       />
 
       {toast && (
