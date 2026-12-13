@@ -67,6 +67,9 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 ├── README.md                         # Documentación ejecutiva del sistema
 ├── AGENTS.md                         # Este documento de continuidad técnica
 ├── ROADMAP.md                        # Hoja de ruta versionada de mejoras
+├── tests/
+│   ├── unit/                         # Pruebas unitarias (tsx): round-trip Markdown, respaldo zent-backup, HTML compartido
+│   └── smoke/                        # Suite de humo jsdom (run.mjs + smoke.mjs): 10 escenarios sobre dist/
 └── src/
     ├── main.tsx                      # Punto de entrada React
     ├── index.css                     # Tailwind v4, sistema «Cristal Aurora» (vidrio/degradados), dark y @media print
@@ -101,7 +104,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── Toast.tsx                 # Aviso flotante de confirmación (crear/duplicar/eliminar)
         ├── JsonExportView.tsx        # Visor/Editor JSON estricto, exportador Markdown y auditoría de reglas
         ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario, editor MD e impresión PDF
-        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/duplicar/personalizar/eliminar)
+        ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/duplicar/personalizar/versiones/eliminar)
         ├── ProspectoModal.tsx        # Personalización rápida por prospecto: marcadores [EMPRESA]/[PRECIO]/[OBJECION] + renombrado
         ├── CheckpointsModal.tsx      # Historial de versiones: puntos de control con restaurar/eliminar
         ├── ConfirmDialog.tsx         # Modal reutilizable de confirmación para acciones destructivas
@@ -158,4 +161,8 @@ Antes de cerrar cualquier cambio en el código fuente:
 npm run lint     # Ejecuta tsc --noEmit (verificación estricta de tipos)
 npm run build    # Compila el cliente Vite en dist/
 npm run dev      # Levanta Express + Vite en http://localhost:3000
+npm run test:unit   # Pruebas unitarias (tsx): round-trip Markdown, respaldo, HTML compartido
+npm run test:smoke  # Suite de humo jsdom (requiere build previo): 10 escenarios del flujo completo
 ```
+
+**Notas de la suite de humo (`tests/smoke/`):** corre el bundle de producción dentro de jsdom (un escenario por proceso, globals `FileReader`/`File`/`Blob` + stubs de `ResizeObserver`, `matchMedia` y `URL.createObjectURL`). Al agregar features con UI, añadir/actualizar escenarios en `tests/smoke/smoke.mjs` y registrar el nombre en `tests/smoke/run.mjs`.

@@ -209,9 +209,10 @@ export function SystemHelpModal({ open, onClose }: SystemHelpModalProps) {
 
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Todos tus cambios se guardan automáticamente en este navegador y puedes alternar entre
-            modo claro y oscuro desde el botón superior derecho. Recomendación: guarda un punto de
-            control antes de cada reunión importante y descarga un respaldo periódico con{' '}
-            <strong>Respaldar todo</strong>.
+            modo claro y oscuro desde el botón superior derecho. Tras la primera visita la app
+            funciona <strong>sin conexión</strong> e puedes <strong>instalarla</strong> como
+            programa desde el navegador. Recomendación: guarda un punto de control antes de cada
+            reunión importante y descarga un respaldo periódico con <strong>Respaldar todo</strong>.
           </p>
         </div>
 

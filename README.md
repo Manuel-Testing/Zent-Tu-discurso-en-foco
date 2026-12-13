@@ -69,7 +69,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 - **Identidad visual «Cristal Aurora»:** fondos con degradados de aurora, paneles de vidrio esmerilado, acentos en degradado violeta-cian, tipografía Space Grotesk en títulos y micro-animaciones suaves, pulida para los temas claro y oscuro — incluyendo editor de slides, guía de entrenamiento y vista JSON, sin afectar la fidelidad de impresión.
 - **Pantalla de Inicio (dashboard), barra lateral colapsable y buscador global** entre presentaciones y guías; toasts de confirmación y **botón flotante `?`** con guía práctica del sistema.
 - **Modo Claro/Oscuro** con persistencia automática.
-- **Uso offline e instalable (PWA):** tras la primera visita, la app funciona **sin conexión** (shell, assets y fuentes cacheados con Service Worker propio) e se **instala como programa nativo** en PC o móvil (icono de escritorio, pantalla completa). Los datos siguen viviendo en tu navegador.
+- **Uso offline e instalable (PWA):** tras la primera visita, la app funciona **sin conexión** (shell, assets y fuentes cacheados con Service Worker propio) y se **instala como programa nativo** en PC o móvil (icono de escritorio, pantalla completa). Los datos siguen viviendo en tu navegador.
 - **Biblioteca local:** abrir, duplicar, personalizar y eliminar presentaciones con confirmación; la biblioteca puede quedar vacía sin restaurar nada automáticamente.
 
 ---
@@ -105,6 +105,9 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 ├── README.md                         # Visión general del sistema (este archivo)
 ├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
 ├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.0)
+├── tests/
+│   ├── unit/                         # Pruebas unitarias (tsx): round-trip Markdown, respaldo y HTML compartido
+│   └── smoke/                        # Suite de humo jsdom: 10 escenarios del flujo completo sobre el build real
 └── src/
     ├── main.tsx                      # Punto de entrada de React
     ├── App.tsx                       # Shell principal (Sidebar, Topbar, buscador, vistas lazy, botón '?')
@@ -192,4 +195,18 @@ El proyecto ya está listo para publicarse en **GitHub Pages** sin configuració
 - **Nunca inventar datos:** los generadores y traductores marcan lo faltante como `[PENDIENTE]`; la importación valida y normaliza todo archivo externo (solo imágenes `data:image/*`, JSON estricto, Markdown con estructura conocida).
 - **Fidelidad de impresión:** los slides, las páginas del PDF y la guía imprimible conservan superficies sólidas y texto legible; el estilo «Cristal Aurora» (vidrio, degradados) solo se aplica a la interfaz, con reglas de impresión que fuerzan la salida limpia.
 - **Higiene de interfaz:** controles unificados para evitar duplicados (un único botón Presentar, un único selector de tema, un único índice de la guía), toasts de confirmación y diálogos de confirmación en acciones destructivas.
-- **Verificación continua:** `tsc --noEmit` (estricto), build de producción y escenarios de humo (jsdom) que cubren biblioteca vacía, datos guardados, flujo de creación, imágenes, exportación PDF, importación `.json`/`.md`, personalización por prospecto, plantillas de industria, historial de versiones y respaldo/compartir.
+
+---
+
+## 9. Usar offline e instalar la app (PWA)
+
+1. **Primera visita (con internet):** abre la app y queda guardada en caché (aplicación, código, iconos y tipografías).
+2. **Después:** funciona **100% sin conexión** — crear, editar, presentar, exportar y respaldar sin internet. Los datos viven en tu navegador (`localStorage`).
+3. **Instalar como programa nativo:**
+   - **PC (Chrome/Edge):** abre la app y pulsa el ícono de **instalar** en la barra de direcciones (o menú ⋮ → *Instalar Zent*). Queda con icono de escritorio y en ventana propia.
+   - **Móvil:** menú del navegador → *Agregar a pantalla de inicio*.
+4. **Actualizaciones:** al abrir la app en línea se actualiza sola (red primero en navegaciones); no requiere reinstalar.
+5. **Respaldo recomendado:** aunque la app funciona offline, descarga periódicamente un respaldo con **Respaldar todo** y guárdalo fuera del navegador (USB, Drive).
+- **Verificación continua:** `tsc --noEmit` (estricto), build de producción y la suite de pruebas incluida en el repositorio:
+  - `npm run test:unit` — pruebas unitarias: round-trip del Guion Markdown, respaldo (`zent-backup`) con fusión sin pérdidas y HTML compartido (escaping y privacidad de notas).
+  - `npm run test:smoke` (tras `npm run build`) — 10 escenarios de humo jsdom sobre el build real: biblioteca vacía, datos guardados, flujo de creación, imágenes, PDF, importación `.json`/`.md`, personalización por prospecto, plantillas de industria, historial de versiones y respaldo/compartir.
