@@ -17,9 +17,9 @@ interface PresentationSlideProps {
  * Lámina optimizada para proyección, diseñada sobre un lienzo fijo de
  * 1280×720 (16:9) que el modo presentación escala para llenar la pantalla.
  * Tipografía grande y sin chrome de edición.
- * Auto-ajuste: si el contenido excede los 720 px, su escala (zoom CSS) se
- * reduce hasta caber completo — Presentar, vista general y PDF nunca cortan
- * información.
+ * Auto-ajuste: si el contenido excede los 720 px, su escala (transform:
+ * scale) se reduce hasta caber completo — Presentar, vista general y PDF
+ * nunca cortan información.
  */
 export function PresentationSlide({ slide, productName }: PresentationSlideProps) {
   const meta = SLIDE_STRUCTURE_META.find((m) => m.order === slide.order);
@@ -28,8 +28,10 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
     slide.type === 'competencia' && slide.comparison_rows && slide.comparison_rows.length > 0;
 
   // Auto-ajuste vertical: si el contenido no cabe en los 720 px de la lámina,
-  // se reduce su escala (zoom) hasta que quepa completo — nunca se pierde
-  // información en Presentar, la vista general ni el PDF exportado.
+  // se reduce su escala (transform: scale) hasta que quepa completo — nunca se
+  // pierde información en Presentar, la vista general ni el PDF exportado.
+  // Técnica: escala visual con origen arriba-izquierda + ancho/min-height
+  // compensados (100/fit) para que el contenido siga llenando la lámina.
   const bodyAreaRef = useRef<HTMLDivElement>(null);
   const bodyInnerRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
@@ -38,8 +40,8 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
     const el = bodyInnerRef.current;
     const area = bodyAreaRef.current;
     if (!el || !area) return;
-    // Medir con zoom y ancho naturales para obtener la altura real del contenido.
-    el.style.zoom = '1';
+    // Medir con escala y ancho naturales para obtener la altura real del contenido.
+    el.style.transform = 'none';
     el.style.width = '100%';
     el.style.minHeight = '100%';
     const natural = el.scrollHeight;
@@ -88,7 +90,8 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
           ref={bodyInnerRef}
           className="flex min-h-full flex-col justify-center"
           style={{
-            zoom: fit,
+            transform: fit < 1 ? `scale(${fit})` : undefined,
+            transformOrigin: 'top left',
             width: fit < 1 ? `${(100 / fit).toFixed(3)}%` : '100%',
             minHeight: fit < 1 ? `${(100 / fit).toFixed(3)}%` : '100%',
           }}

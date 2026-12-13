@@ -1,4 +1,4 @@
-# Zent — Tu discurso, en foco (`v1.6.1`)
+# Zent — Tu discurso, en foco (`v1.6.2`)
 
 Plataforma web interactiva diseñada para crear, editar, proyectar y exportar **presentaciones comerciales B2B de 12 slides** y **guías de capacitación paso a paso** pensadas para clientes y equipos operativos en Latinoamérica.
 
@@ -87,6 +87,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 | `v1.5.0` | Colaboración y respaldo de uso personal: historial de versiones, respaldo manual a archivo y HTML de solo lectura para prospectos | ✅ Completado |
 | `v1.6.0` | Offline e instalable (PWA con Service Worker) + pulido de interfaz | ✅ Completado |
 | `v1.6.1` | Contenido completo en proyección y PDF: auto-ajuste de escala en las láminas (sin cortes) | ✅ Completado |
+| `v1.6.2` | Corrección del auto-ajuste: escala exacta (`transform`) sin desbordes horizontales | ✅ Completado |
 
 El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 
@@ -95,7 +96,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 ## 5. Arquitectura y archivos clave
 
 ```text
-├── package.json                      # Versión v1.6.1 y scripts de ejecución
+├── package.json                      # Versión v1.6.2 y scripts de ejecución
 ├── vite.config.ts                    # Configuración Vite con base '/zent/' en build y fallback 404.html
 ├── .github/workflows/deploy.yml      # Flujo automático de despliegue a GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000)
@@ -106,7 +107,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 │   └── icons/                        # Iconos de la app (192, 512 y apple-touch 180)
 ├── README.md                         # Visión general del sistema (este archivo)
 ├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
-├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.1)
+├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.2)
 ├── tests/
 │   ├── unit/                         # Pruebas unitarias (tsx): round-trip Markdown, respaldo y HTML compartido
 │   └── smoke/                        # Suite de humo jsdom: 10 escenarios del flujo completo sobre el build real
