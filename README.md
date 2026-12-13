@@ -1,4 +1,4 @@
-# Zent — Tu discurso, en foco (`v1.5.0`)
+# Zent — Tu discurso, en foco (`v1.6.0`)
 
 Plataforma web interactiva diseñada para crear, editar, proyectar y exportar **presentaciones comerciales B2B de 12 slides** y **guías de capacitación paso a paso** pensadas para clientes y equipos operativos en Latinoamérica.
 
@@ -69,6 +69,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 - **Identidad visual «Cristal Aurora»:** fondos con degradados de aurora, paneles de vidrio esmerilado, acentos en degradado violeta-cian, tipografía Space Grotesk en títulos y micro-animaciones suaves, pulida para los temas claro y oscuro — incluyendo editor de slides, guía de entrenamiento y vista JSON, sin afectar la fidelidad de impresión.
 - **Pantalla de Inicio (dashboard), barra lateral colapsable y buscador global** entre presentaciones y guías; toasts de confirmación y **botón flotante `?`** con guía práctica del sistema.
 - **Modo Claro/Oscuro** con persistencia automática.
+- **Uso offline e instalable (PWA):** tras la primera visita, la app funciona **sin conexión** (shell, assets y fuentes cacheados con Service Worker propio) e se **instala como programa nativo** en PC o móvil (icono de escritorio, pantalla completa). Los datos siguen viviendo en tu navegador.
 - **Biblioteca local:** abrir, duplicar, personalizar y eliminar presentaciones con confirmación; la biblioteca puede quedar vacía sin restaurar nada automáticamente.
 
 ---
@@ -83,6 +84,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 | `v1.3.0` | Interfaz amigable y futurista: sistema de diseño «Cristal Aurora» | ✅ Completado |
 | `v1.4.0` | Productividad comercial: personalización por prospecto, importar `.json`/`.md`, plantillas de industria LATAM | ✅ Completado |
 | `v1.5.0` | Colaboración y respaldo de uso personal: historial de versiones, respaldo manual a archivo y HTML de solo lectura para prospectos | ✅ Completado |
+| `v1.6.0` | Offline e instalable (PWA con Service Worker) + pulido de interfaz | ✅ Completado |
 
 El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 
@@ -91,14 +93,18 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 ## 5. Arquitectura y archivos clave
 
 ```text
-├── package.json                      # Versión v1.5.0 y scripts de ejecución
+├── package.json                      # Versión v1.6.0 y scripts de ejecución
 ├── vite.config.ts                    # Configuración Vite con base '/zent/' en build y fallback 404.html
 ├── .github/workflows/deploy.yml      # Flujo automático de despliegue a GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000)
 ├── index.html                        # Documento base, metadatos y tipografías (Space Grotesk / DM Sans)
+├── public/
+│   ├── sw.js                         # Service Worker PWA: caché offline (shell, assets, fuentes)
+│   ├── manifest.webmanifest          # Manifest de instalación (iconos 192/512, modo standalone)
+│   └── icons/                        # Iconos de la app (192, 512 y apple-touch 180)
 ├── README.md                         # Visión general del sistema (este archivo)
 ├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
-├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.5.0)
+├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.0)
 └── src/
     ├── main.tsx                      # Punto de entrada de React
     ├── App.tsx                       # Shell principal (Sidebar, Topbar, buscador, vistas lazy, botón '?')

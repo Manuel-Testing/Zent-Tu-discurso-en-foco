@@ -45,7 +45,7 @@ export function ConfirmDialog({
       />
 
       {/* Modal Panel */}
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 zent-panel-deep zent-fade-in shadow-2xl">
         <div className="flex items-start gap-4 px-6 pt-6">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/50">
             <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />

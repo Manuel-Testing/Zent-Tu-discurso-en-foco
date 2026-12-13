@@ -1,7 +1,7 @@
 # AGENTS.md — Guía de Continuidad para Agentes de IA
 
 **Proyecto:** Zent — Tu discurso, en foco  
-**Versión actual:** `v1.5.0`  
+**Versión actual:** `v1.6.0`  
 **Stack:** React 19 + Vite 8 + Tailwind CSS v4 + TypeScript + Express + Lucide React + Motion
 
 Este documento existe para que cualquier agente de IA o desarrollador que retome el repositorio comprenda de inmediato la arquitectura, las reglas editoriales, las decisiones de diseño ya tomadas y los límites que **no deben romperse**.
@@ -45,23 +45,31 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
    - Un solo enlace a **Guía de Uso** en `Sidebar.tsx`; las subvistas (`Manual Web`, `Editar Markdown`, `Crear desde Brief`) viven dentro de `TrainingGuideView.tsx`.
    - Un solo **Índice lateral** en el lector de guías: `TrainingGuideView.tsx` omite intencionalmente el bloque `## 2. Índice Interactivo` del cuerpo para evitar doble índice a izquierda y derecha.
    - El botón flotante minimalista `?` (`fixed bottom-6 right-6`) en `src/App.tsx` abre `SystemHelpModal.tsx` con la guía práctica del sistema y se oculta en impresión (`.no-print`).
+7. **Offline (PWA):**
+   - `public/sw.js` cachea el shell, los assets con hash y las fuentes de Google (caché primero; red primero en navegación con respaldo offline). **INVARIANTE:** al cambiar estructuralmente los assets estáticos o el SW, subir `CACHE_VERSION`.
+   - El registro (`src/main.tsx`) ocurre **solo en producción** (`import.meta.env.PROD`) y con guarda `'serviceWorker' in navigator`: jamás interferir con el HMR de Vite ni romper entornos sin SW (jsdom).
+   - `public/manifest.webmanifest` + `public/icons/` (192/512/apple-touch) habilitan la instalación como app nativa. Los iconos son assets estáticos: no regenerarlos salvo cambio de identidad.
 
 ---
 
 ## 2. Mapa Completo del Código
 
 ```text
-├── package.json                      # Versión semántica (1.0.0) y scripts dev/build/lint/start
+├── package.json                      # Versión semántica (1.6.0) y scripts dev/build/lint/start
 ├── vite.config.ts                    # Base '/zent/' para GitHub Pages en build y copia de 404.html
 ├── .github/workflows/deploy.yml      # GitHub Actions para compilar y publicar en GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000, erasable TS)
-├── index.html                        # Título "Zent — Tu discurso, en foco", meta tags y Google Fonts
+├── index.html                        # Título "Zent — Tu discurso, en foco", meta tags, manifest PWA y Google Fonts
+├── public/
+│   ├── sw.js                         # Service Worker PWA: caché offline (shell, assets, fuentes)
+│   ├── manifest.webmanifest          # Manifest de instalación (iconos 192/512, standalone)
+│   └── icons/                        # Iconos de la app (192, 512 y apple-touch 180)
 ├── README.md                         # Documentación ejecutiva del sistema
 ├── AGENTS.md                         # Este documento de continuidad técnica
 ├── ROADMAP.md                        # Hoja de ruta versionada de mejoras
 └── src/
     ├── main.tsx                      # Punto de entrada React
-    ├── index.css                     # Tailwind v4, @custom-variant dark, tokens tipográficos y @media print
+    ├── index.css                     # Tailwind v4, sistema «Cristal Aurora» (vidrio/degradados), dark y @media print
     ├── types.ts                      # Contratos TS: ProductBrief, PresentationDeck, SlideData, TrainingGuide*
     ├── App.tsx                       # Shell LMS/Notion: Sidebar, Topbar, buscador global, vistas (lazy/Suspense) y botón '?'
     ├── data/

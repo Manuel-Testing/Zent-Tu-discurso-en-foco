@@ -120,7 +120,7 @@ export function SavedDecksView({
             return (
               <div
                 key={rec.id}
-                className={`rounded-xl border zent-panel p-5 flex flex-col justify-between transition-colors ${
+                className={`rounded-xl border zent-panel zent-hover-lift p-5 flex flex-col justify-between transition-colors ${
                   isActive
                     ? 'border-blue-700 dark:border-blue-500'
                     : 'border-slate-200 dark:border-slate-800'

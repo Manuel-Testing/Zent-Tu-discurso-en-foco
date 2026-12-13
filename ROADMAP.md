@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.5.0`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.0`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -54,10 +54,18 @@ Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de 
 
 ---
 
-## v1.5.0 — Colaboración y Respaldo *(Completado — versión actual)*
+## v1.5.0 — Colaboración y Respaldo *(Completado)*
 
 Objetivo: compartir material con prospectos y proteger el trabajo propio, acorde a la naturaleza del producto (herramienta personal, no SaaS; sin servicios de nube obligatorios).
 - **Vista de solo lectura para prospectos *(disponible)*:** descarga un archivo HTML portable y autocontenido (sin internet) con las slides en modo lectura — nunca incluye notas del presentador — listo para enviar por WhatsApp o correo.
 - **Historial de versiones por deck *(disponible)*:** puntos de control con nombre (máx. 5 por deck) desde la Biblioteca; al restaurar, el estado actual se guarda automáticamente como respaldo.
 - **Respaldo manual a archivo *(disponible)*:** exporta todo el trabajo (decks, historial y guía) en un `.json` con marca `zent-backup` y restáuralo combinando sin perder el trabajo actual.
+
+---
+
+## v1.6.0 — Offline e Instalable (PWA) + Pulido de Interfaz *(Completado — versión actual)*
+
+Objetivo: que la app funcione sin conexión después de la primera visita, se pueda instalar como programa nativo y luzca cuidada en cada detalle.
+- **Uso offline e instalable (PWA) *(disponible)*:** Service Worker propio (`public/sw.js`) que cachea el shell, los assets y las fuentes (caché primero, red primero en navegación con respaldo offline); manifest con iconos 192/512 para instalar Zent en PC o móvil como app nativa. Los datos siguen en `localStorage` (100% locales).
+- **Pulido de interfaz *(disponible)*:** micro-detalles del sistema «Cristal Aurora» — avisos con fundido, diálogos de confirmación con vidrio, tarjetas con elevación al pasar el cursor y botón de ayuda con brillo.
 
