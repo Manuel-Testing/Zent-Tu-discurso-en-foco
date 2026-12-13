@@ -2,16 +2,20 @@ import {
   BookOpen,
   ChevronDown,
   FileCode2,
+  FileText,
   FolderOpen,
   Home,
+  Library,
   PanelLeftClose,
   Plus,
   Presentation,
-  Settings,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
+
+// Mantener sincronizado con package.json (ver AGENTS.md → "versiones sincronizadas").
+const APP_VERSION = 'v1.6.0';
 
 export type WorkspaceTab = 'inicio' | 'presentacion' | 'guia' | 'brief' | 'json' | 'guardadas';
 export type GuideSubView = 'reader' | 'edit' | 'brief';
@@ -59,18 +63,42 @@ export function Sidebar({
     setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  // Clases compartidas de la navegación (identidad «Cristal Aurora»).
+  const itemBase =
+    'relative w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs transition-colors';
+  const itemActive =
+    'bg-violet-50/80 dark:bg-violet-950/50 font-semibold text-violet-800 dark:text-violet-200';
+  const itemIdle =
+    'text-slate-600 dark:text-slate-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-200';
+  const itemIdleDoc =
+    'text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70';
+  const groupHeader =
+    'w-full flex items-center justify-between rounded-lg px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-colors';
+
+  // Indicador de sección activa: barra vertical con degradado aurora.
+  const ActiveBar = () => (
+    <span
+      aria-hidden="true"
+      className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-violet-500 to-cyan-400"
+    />
+  );
+
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between zent-panel border-r border-slate-200 dark:border-slate-800">
       <div>
-        {/* Brand Row */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4 py-3.5">
+        {/* Brand Row con resplandor aurora sutil */}
+        <div className="relative flex items-center justify-between overflow-hidden border-b border-slate-200 dark:border-slate-800 px-4 py-3.5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-violet-500/10 via-cyan-400/8 to-transparent"
+          />
           <button
             type="button"
             onClick={() => {
               onSelectTab('inicio');
               onCloseMobile();
             }}
-            className="font-display text-base font-extrabold tracking-tight zent-gradient-text whitespace-nowrap"
+            className="relative font-display text-base font-extrabold tracking-tight zent-gradient-text whitespace-nowrap"
           >
             Zent
           </button>
@@ -79,7 +107,7 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapse}
             aria-label="Colapsar menú lateral"
-            className="hidden lg:inline-flex rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+            className="relative hidden lg:inline-flex rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
           >
             <PanelLeftClose className="h-4 w-4" />
           </button>
@@ -88,14 +116,14 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Cerrar menú"
-            className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="relative lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Collapsible Dropdown Navigation Groups */}
-        <div className="p-3 space-y-4 overflow-y-auto max-h-[calc(100vh-130px)]">
+        {/* Navegación en grupos */}
+        <div className="p-3 space-y-5 overflow-y-auto max-h-[calc(100vh-130px)]">
           {/* Inicio */}
           <button
             type="button"
@@ -103,12 +131,9 @@ export function Sidebar({
               onSelectTab('inicio');
               onCloseMobile();
             }}
-            className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
-              activeTab === 'inicio'
-                ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold text-blue-800 dark:text-blue-200'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
+            className={`${itemBase} ${activeTab === 'inicio' ? itemActive : itemIdle}`}
           >
+            {activeTab === 'inicio' && <ActiveBar />}
             <Home className="h-3.5 w-3.5 shrink-0" />
             <span>Inicio</span>
           </button>
@@ -118,10 +143,10 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => toggleGroup('presentaciones')}
-              className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
+              className={groupHeader}
             >
               <span className="flex items-center gap-2">
-                <Presentation className="h-3.5 w-3.5" />
+                <Presentation className="h-3 w-3" />
                 Presentaciones
               </span>
               <ChevronDown
@@ -132,7 +157,7 @@ export function Sidebar({
             </button>
 
             {openGroups.presentaciones && (
-              <div className="mt-1 space-y-1">
+              <div className="mt-1.5 space-y-0.5">
                 {records.map((rec) => {
                   const isCurrent = activeTab === 'presentacion' && rec.id === activeDeckId;
                   return (
@@ -143,16 +168,21 @@ export function Sidebar({
                         onSelectDeck(rec);
                         onCloseMobile();
                       }}
-                      className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors truncate ${
-                        isCurrent
-                          ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold text-blue-800 dark:text-blue-200'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                      }`}
+                      className={`${itemBase} ${isCurrent ? itemActive : itemIdleDoc}`}
                     >
-                      {rec.deck.presentation.product}
+                      {isCurrent && <ActiveBar />}
+                      <FileText className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                      <span className="min-w-0 flex-1 truncate">
+                        {rec.deck.presentation.product}
+                      </span>
                     </button>
                   );
                 })}
+
+                <div
+                  aria-hidden="true"
+                  className="mx-2 my-1.5 border-t border-slate-200/70 dark:border-slate-800/70"
+                />
 
                 <button
                   type="button"
@@ -160,12 +190,9 @@ export function Sidebar({
                     onSelectTab('brief');
                     onCloseMobile();
                   }}
-                  className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
-                    activeTab === 'brief'
-                      ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold text-blue-800 dark:text-blue-200'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
+                  className={`${itemBase} ${activeTab === 'brief' ? itemActive : itemIdle}`}
                 >
+                  {activeTab === 'brief' && <ActiveBar />}
                   <Plus className="h-3.5 w-3.5 shrink-0" />
                   <span>Nueva presentación</span>
                 </button>
@@ -176,12 +203,9 @@ export function Sidebar({
                     onSelectTab('json');
                     onCloseMobile();
                   }}
-                  className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
-                    activeTab === 'json'
-                      ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold text-blue-800 dark:text-blue-200'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
+                  className={`${itemBase} ${activeTab === 'json' ? itemActive : itemIdle}`}
                 >
+                  {activeTab === 'json' && <ActiveBar />}
                   <FileCode2 className="h-3.5 w-3.5 shrink-0" />
                   <span>Salida JSON</span>
                 </button>
@@ -191,13 +215,9 @@ export function Sidebar({
 
           {/* Group 2: Guías de Capacitación */}
           <div>
-            <button
-              type="button"
-              onClick={() => toggleGroup('guias')}
-              className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
-            >
+            <button type="button" onClick={() => toggleGroup('guias')} className={groupHeader}>
               <span className="flex items-center gap-2">
-                <BookOpen className="h-3.5 w-3.5" />
+                <BookOpen className="h-3 w-3" />
                 Guías
               </span>
               <ChevronDown
@@ -208,7 +228,7 @@ export function Sidebar({
             </button>
 
             {openGroups.guias && (
-              <div className="mt-1 space-y-1">
+              <div className="mt-1.5 space-y-0.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -216,14 +236,19 @@ export function Sidebar({
                     onSelectGuideSubView('reader');
                     onCloseMobile();
                   }}
-                  className={`w-full rounded-lg px-3 py-2 text-left text-xs transition-colors truncate ${
-                    activeTab === 'guia'
-                      ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold text-blue-800 dark:text-blue-200'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                  className={`${itemBase} ${activeTab === 'guia' ? itemActive : itemIdleDoc}`}
                 >
-                  {guideProductName ? `Guía de Uso · ${guideProductName}` : 'Guía de Uso'}
+                  {activeTab === 'guia' && <ActiveBar />}
+                  <FileText className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                  <span className="min-w-0 flex-1 truncate">
+                    {guideProductName ? `Guía de Uso · ${guideProductName}` : 'Guía de Uso'}
+                  </span>
                 </button>
+
+                <div
+                  aria-hidden="true"
+                  className="mx-2 my-1.5 border-t border-slate-200/70 dark:border-slate-800/70"
+                />
 
                 <button
                   type="button"
@@ -231,7 +256,7 @@ export function Sidebar({
                     onCreateGuide();
                     onCloseMobile();
                   }}
-                  className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200"
+                  className={`${itemBase} ${itemIdle}`}
                 >
                   <Plus className="h-3.5 w-3.5 shrink-0" />
                   <span>Nueva guía de Capacitación</span>
@@ -240,15 +265,11 @@ export function Sidebar({
             )}
           </div>
 
-          {/* Group 3: Archivo */}
+          {/* Group 3: Biblioteca */}
           <div>
-            <button
-              type="button"
-              onClick={() => toggleGroup('config')}
-              className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
-            >
+            <button type="button" onClick={() => toggleGroup('config')} className={groupHeader}>
               <span className="flex items-center gap-2">
-                <Settings className="h-3.5 w-3.5" />
+                <Library className="h-3 w-3" />
                 Biblioteca
               </span>
               <ChevronDown
@@ -259,20 +280,17 @@ export function Sidebar({
             </button>
 
             {openGroups.config && (
-              <div className="mt-1 space-y-1">
+              <div className="mt-1.5 space-y-0.5">
                 <button
                   type="button"
                   onClick={() => {
                     onSelectTab('guardadas');
                     onCloseMobile();
                   }}
-                  className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
-                    activeTab === 'guardadas'
-                      ? 'bg-blue-50 dark:bg-blue-950/60 font-semibold text-blue-800 dark:text-blue-200'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
+                  className={`${itemBase} ${activeTab === 'guardadas' ? itemActive : itemIdleDoc}`}
                 >
-                  <FolderOpen className="h-3.5 w-3.5 shrink-0" />
+                  {activeTab === 'guardadas' && <ActiveBar />}
+                  <FolderOpen className="h-3.5 w-3.5 shrink-0 opacity-70" />
                   <span>Documentos guardados</span>
                 </button>
               </div>
@@ -281,8 +299,11 @@ export function Sidebar({
         </div>
       </div>
 
-      <div className="border-t border-slate-200 dark:border-slate-800 px-4 py-3 text-[11px] text-slate-500 dark:text-slate-400">
-        Zent · Tu discurso, en foco
+      <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 px-4 py-3 text-[11px] text-slate-500 dark:text-slate-400">
+        <span>Zent · Tu discurso, en foco</span>
+        <span className="rounded-full border border-slate-200 dark:border-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-slate-400 dark:text-slate-500">
+          {APP_VERSION}
+        </span>
       </div>
     </div>
   );

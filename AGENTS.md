@@ -38,6 +38,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 
 5. **Integridad de plataforma (`metadata.json`):**
    - No modificar ni renombrar `metadata.json` (la marca visible para el usuario **Zent — Tu discurso, en foco** vive en `index.html`, `package.json`, componentes UI y documentación).
+   - **Versiones sincronizadas:** al cambiar la versión, actualizar `package.json`, el encabezado de `README.md`, la intro de `ROADMAP.md`, el encabezado de `AGENTS.md`, la fila del historial de `README.md` y la constante `APP_VERSION` del pie de `Sidebar.tsx` (chip visible para el usuario).
 
 6. **Higiene de interfaz (sin controles ni índices duplicados):**
    - Un solo botón **Presentar** en la barra superior (`src/App.tsx`). No volver a agregar botones flotantes duplicados de pantalla completa.
