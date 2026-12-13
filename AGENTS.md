@@ -22,6 +22,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
    - `decklatam_saved_decks_v1` → Biblioteca de presentaciones (`SavedDeckRecord[]`). Una lista vacía `[]` es válida (el usuario eliminó todas) y debe persistir así.
    - `decklatam_training_guide_v1` → Guía de capacitación activa (`{ brief, markdown }`). El valor `{ deleted: true }` marca que el usuario eliminó la guía: al recargar debe mostrarse el estado vacío (crear desde brief), **no** restaurar contenido automáticamente.
    - `decklatam_theme_v1` → Preferencia de tema (`"light"` | `"dark"`).
+   - `decklatam_checkpoints_v1` → Historial de versiones (`Record<recordId, DeckCheckpoint[]>`, máx. 5 por deck; incluye el punto automático «Antes de restaurar»).
 
    **Eliminación de documentos:** presentaciones y guías se eliminan desde la Biblioteca (`SavedDecksView`) y la barra de herramientas de la guía (`TrainingGuideView`) respectivamente, siempre tras confirmar con `ConfirmDialog.tsx`. Si se eliminan todas las presentaciones, la app redirige a la Biblioteca y oculta las vistas dependientes del deck (`Presentar`, slides, JSON).
 
@@ -74,6 +75,8 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
     │   ├── markdownImport.ts        # parseMarkdownScript(): Guion Markdown → deck editable (round-trip .md)
     │   ├── prospecto.ts             # buildProspectoRecord(): copia por prospecto con marcadores [EMPRESA]/[PRECIO]/[OBJECION]
     │   ├── briefTemplates.ts        # Plantillas de Brief por industria LATAM (contenido genérico editable)
+    │   ├── backup.ts                # Respaldo manual: build/parse/merge del trabajo completo (marca zent-backup)
+    │   ├── shareHtml.ts             # HTML portable solo lectura para prospectos (NUNCA incluye notas ni visual_hint)
     │   └── deckValidation.ts         # auditDeck(), toStrictOutputJson() y toMarkdownScript()
     └── components/
         ├── Sidebar.tsx               # Menú lateral colapsable con acordeones (Inicio, Presentaciones, Guías, Biblioteca)
@@ -92,6 +95,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
         ├── TrainingGuideView.tsx     # Lector web de guías, acordeones FAQ/Glosario, editor MD e impresión PDF
         ├── SavedDecksView.tsx        # Biblioteca local de presentaciones guardadas (abrir/duplicar/personalizar/eliminar)
         ├── ProspectoModal.tsx        # Personalización rápida por prospecto: marcadores [EMPRESA]/[PRECIO]/[OBJECION] + renombrado
+        ├── CheckpointsModal.tsx      # Historial de versiones: puntos de control con restaurar/eliminar
         ├── ConfirmDialog.tsx         # Modal reutilizable de confirmación para acciones destructivas
         ├── ErrorBoundary.tsx         # Red de seguridad global: errores de ejecución → mensaje claro (nunca pantalla en blanco)
         └── SystemHelpModal.tsx       # Modal de guía práctica accionado por el botón flotante '?'

@@ -17,7 +17,7 @@ function asStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : [];
 }
 
-function normalizeSlide(raw: Partial<SlideData>, index: number): SlideData {
+export function normalizeSlide(raw: Partial<SlideData>, index: number): SlideData {
   return {
     order: typeof raw.order === 'number' ? raw.order : index + 1,
     type: asString(raw.type, 'portada') as SlideData['type'],
@@ -33,7 +33,7 @@ function normalizeSlide(raw: Partial<SlideData>, index: number): SlideData {
   };
 }
 
-function normalizeBrief(raw: Record<string, unknown>): ProductBrief {
+export function normalizeBrief(raw: Record<string, unknown>): ProductBrief {
   const base = JSON.parse(JSON.stringify(EMPTY_PRODUCT_BRIEF)) as ProductBrief;
   const tone = asString(raw.tone, base.tone) as PresentationTone;
   return {

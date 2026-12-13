@@ -74,6 +74,15 @@ export interface SavedDeckRecord {
   deck: PresentationDeck;
 }
 
+/** Punto de control (checkpoint) del historial de versiones de un deck. */
+export interface DeckCheckpoint {
+  id: string;
+  label: string;
+  createdAt: string;
+  brief: ProductBrief;
+  deck: PresentationDeck;
+}
+
 export interface TrainingGuideBrief {
   productName: string;
   shortDescription: string;

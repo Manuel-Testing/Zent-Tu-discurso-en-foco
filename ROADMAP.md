@@ -54,10 +54,10 @@ Objetivo: acelerar la preparación de reuniones repetitivas y el intercambio de 
 
 ---
 
-## v1.5.0 — Colaboración y Respaldo *(Uso personal — pendiente)*
+## v1.5.0 — Colaboración y Respaldo *(Completado)*
 
 Objetivo: compartir material con prospectos y proteger el trabajo propio, acorde a la naturaleza del producto (herramienta personal, no SaaS; sin servicios de nube obligatorios).
-- **Vista de solo lectura para prospectos:** generar un archivo HTML portable (o modo compartir) para enviar la presentación o guía lista para revisar desde el navegador.
-- **Historial de versiones por deck:** guardar puntos de control antes de reuniones importantes y poder volver atrás.
-- **Respaldo manual a archivo:** exportar e importar todo el trabajo (decks, guías y plantillas) en un solo archivo guardable donde se quiera (USB, nube personal, etc.).
+- **Vista de solo lectura para prospectos *(disponible)*:** descarga un archivo HTML portable y autocontenido (sin internet) con las slides en modo lectura — nunca incluye notas del presentador — listo para enviar por WhatsApp o correo.
+- **Historial de versiones por deck *(disponible)*:** puntos de control con nombre (máx. 5 por deck) desde la Biblioteca; al restaurar, el estado actual se guarda automáticamente como respaldo.
+- **Respaldo manual a archivo *(disponible)*:** exporta todo el trabajo (decks, historial y guía) en un `.json` con marca `zent-backup` y restáuralo combinando sin perder el trabajo actual.
 

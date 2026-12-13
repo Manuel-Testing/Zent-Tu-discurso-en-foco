@@ -1,17 +1,24 @@
-import { ArrowUpRight, Copy, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ArrowUpRight, Copy, Download, History, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { SavedDeckRecord } from '../types';
+import { DeckCheckpoint, SavedDeckRecord } from '../types';
 import { ProspectoValues } from '../utils/prospecto';
+import { CheckpointsModal } from './CheckpointsModal';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ProspectoModal } from './ProspectoModal';
 
 interface SavedDecksViewProps {
   records: SavedDeckRecord[];
   activeId: string;
+  checkpoints: Record<string, DeckCheckpoint[]>;
   onSelectRecord: (record: SavedDeckRecord) => void;
   onDeleteRecord: (id: string) => void;
   onCloneRecord: (id: string) => void;
   onCustomizeRecord: (id: string, values: ProspectoValues) => void;
+  onSaveCheckpoint: (recordId: string, label: string) => void;
+  onRestoreCheckpoint: (recordId: string, checkpointId: string) => void;
+  onDeleteCheckpoint: (recordId: string, checkpointId: string) => void;
+  onExportBackup: () => void;
+  onRestoreBackupClick: () => void;
   onCreateNew: () => void;
   onImportClick: () => void;
 }
@@ -19,15 +26,22 @@ interface SavedDecksViewProps {
 export function SavedDecksView({
   records,
   activeId,
+  checkpoints,
   onSelectRecord,
   onDeleteRecord,
   onCloneRecord,
   onCustomizeRecord,
+  onSaveCheckpoint,
+  onRestoreCheckpoint,
+  onDeleteCheckpoint,
+  onExportBackup,
+  onRestoreBackupClick,
   onCreateNew,
   onImportClick,
 }: SavedDecksViewProps) {
   const [pendingDelete, setPendingDelete] = useState<SavedDeckRecord | null>(null);
   const [pendingCustomize, setPendingCustomize] = useState<SavedDeckRecord | null>(null);
+  const [pendingHistory, setPendingHistory] = useState<SavedDeckRecord | null>(null);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -41,6 +55,22 @@ export function SavedDecksView({
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onExportBackup}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
+          >
+            <Download className="h-4 w-4" />
+            Respaldar todo
+          </button>
+          <button
+            type="button"
+            onClick={onRestoreBackupClick}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap"
+          >
+            <Upload className="h-4 w-4" />
+            Restaurar respaldo
+          </button>
           <button
             type="button"
             onClick={onImportClick}
@@ -135,6 +165,15 @@ export function SavedDecksView({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
+                      onClick={() => setPendingHistory(rec)}
+                      aria-label={`Versiones ${rec.deck.presentation.product}`}
+                      title="Historial de versiones"
+                      className="rounded-lg border border-slate-200 dark:border-slate-700 p-1.5 text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-colors"
+                    >
+                      <History className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setPendingCustomize(rec)}
                       aria-label={`Personalizar ${rec.deck.presentation.product}`}
                       title="Personalizar para prospecto"
@@ -186,6 +225,22 @@ export function SavedDecksView({
         onConfirm={(values: ProspectoValues) => {
           if (pendingCustomize) onCustomizeRecord(pendingCustomize.id, values);
           setPendingCustomize(null);
+        }}
+      />
+
+      <CheckpointsModal
+        open={pendingHistory !== null}
+        productTitle={pendingHistory?.deck.presentation.title ?? ''}
+        checkpoints={pendingHistory ? checkpoints[pendingHistory.id] ?? [] : []}
+        onClose={() => setPendingHistory(null)}
+        onSave={(label) => {
+          if (pendingHistory) onSaveCheckpoint(pendingHistory.id, label);
+        }}
+        onRestore={(checkpointId) => {
+          if (pendingHistory) onRestoreCheckpoint(pendingHistory.id, checkpointId);
+        }}
+        onDelete={(checkpointId) => {
+          if (pendingHistory) onDeleteCheckpoint(pendingHistory.id, checkpointId);
         }}
       />
     </div>

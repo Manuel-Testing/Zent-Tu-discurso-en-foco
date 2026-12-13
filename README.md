@@ -59,6 +59,11 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 - **Edición y exportación:** editor Markdown directo, botones para copiar, descargar `.md` y **Exportar a PDF** listo para imprimir limpio.
 - **Traductores para guías:** el mismo documento alimenta el brief operativo de la guía (roles, tareas, términos del sistema).
 
+### Proteger y compartir tu trabajo
+- **Historial de versiones:** guarda puntos de control con nombre (ej. «Versión reunión del jueves») desde la Biblioteca y restáuralos cuando quieras; al restaurar, tu estado actual se guarda automáticamente como respaldo.
+- **Respaldo manual a archivo:** exporta TODO tu trabajo (presentaciones, historial de versiones y guía) en un solo archivo `.json` que guardas donde quieras (USB, Drive, tu nube personal) y restáuralo en cualquier momento — la restauración combina sin perder tu trabajo actual.
+- **HTML de solo lectura para prospectos:** descarga un archivo `.html` portable y autocontenido (sin internet ni instalaciones) con tus slides — sin notas del presentador — listo para enviar por WhatsApp o correo.
+
 ### Interfaz y organización
 - **Identidad visual «Cristal Aurora»:** fondos con degradados de aurora, paneles de vidrio esmerilado, acentos en degradado violeta-cian, tipografía Space Grotesk en títulos y micro-animaciones suaves, pulida para los temas claro y oscuro — incluyendo editor de slides, guía de entrenamiento y vista JSON, sin afectar la fidelidad de impresión.
 - **Pantalla de Inicio (dashboard), barra lateral colapsable y buscador global** entre presentaciones y guías; toasts de confirmación y **botón flotante `?`** con guía práctica del sistema.
@@ -76,7 +81,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 | `v1.2.0` | Identidad visual y exportación: imágenes reales por slide y PDF apaisado 16:9 con notas opcionales | ✅ Completado |
 | `v1.3.0` | Interfaz amigable y futurista: sistema de diseño «Cristal Aurora» | ✅ Completado |
 | `v1.4.0` | Productividad comercial: personalización por prospecto, importar `.json`/`.md`, plantillas de industria LATAM | ✅ Completado |
-| `v1.5.0` | Colaboración y respaldo *(uso personal: solo lectura para prospectos, historial de versiones y respaldo a archivo — sin nube obligatoria)* | ⏳ Pendiente |
+| `v1.5.0` | Colaboración y respaldo de uso personal: historial de versiones, respaldo manual a archivo y HTML de solo lectura para prospectos | ✅ Completado |
 
 El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 
@@ -109,14 +114,17 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
     │   ├── markdownImport.ts         # parseMarkdownScript(): Guion Markdown → deck editable (round-trip .md)
     │   ├── prospecto.ts              # buildProspectoRecord(): copia por prospecto con marcadores
     │   ├── briefTemplates.ts         # Plantillas de Brief por industria LATAM (contenido genérico editable)
+    │   ├── backup.ts                 # Respaldo manual: build/parse/merge del trabajo completo (.json)
+    │   ├── shareHtml.ts              # HTML portable de solo lectura para prospectos (sin notas privadas)
     │   └── imageCompression.ts       # Compresión local de imágenes de slide (WebP/JPEG, máx. 15 MB)
     └── components/
         ├── Sidebar.tsx               # Menú lateral colapsable con grupos desplegables
         ├── HomeView.tsx              # Pantalla de Inicio (dashboard) con accesos rápidos
         ├── CreationWizard.tsx        # Wizard de creación en 3 pasos (origen → brief → deck)
         ├── BriefEditor.tsx           # Formulario guiado + plantillas de industria + documento → brief
-        ├── SavedDecksView.tsx        # Biblioteca de presentaciones (abrir/duplicar/personalizar/eliminar)
+        ├── SavedDecksView.tsx        # Biblioteca de presentaciones (abrir/duplicar/personalizar/versiones/eliminar)
         ├── ProspectoModal.tsx        # Personalización rápida por prospecto (marcadores + renombrado)
+        ├── CheckpointsModal.tsx      # Historial de versiones: puntos de control con restaurar/eliminar
         ├── SlideCanvas.tsx           # Lienzo 16:9 de cada slide y editor en línea
         ├── SlideImage.tsx            # Imagen real del producto dentro de una slide
         ├── SlideVisualMockup.tsx     # Esquemas visuales adaptados a cada tipo de slide
@@ -177,4 +185,4 @@ El proyecto ya está listo para publicarse en **GitHub Pages** sin configuració
 - **Nunca inventar datos:** los generadores y traductores marcan lo faltante como `[PENDIENTE]`; la importación valida y normaliza todo archivo externo (solo imágenes `data:image/*`, JSON estricto, Markdown con estructura conocida).
 - **Fidelidad de impresión:** los slides, las páginas del PDF y la guía imprimible conservan superficies sólidas y texto legible; el estilo «Cristal Aurora» (vidrio, degradados) solo se aplica a la interfaz, con reglas de impresión que fuerzan la salida limpia.
 - **Higiene de interfaz:** controles unificados para evitar duplicados (un único botón Presentar, un único selector de tema, un único índice de la guía), toasts de confirmación y diálogos de confirmación en acciones destructivas.
-- **Verificación continua:** `tsc --noEmit` (estricto), build de producción y escenarios de humo (jsdom) que cubren biblioteca vacía, datos guardados, flujo de creación, imágenes, exportación PDF, importación `.json`/`.md`, personalización por prospecto y plantillas de industria.
+- **Verificación continua:** `tsc --noEmit` (estricto), build de producción y escenarios de humo (jsdom) que cubren biblioteca vacía, datos guardados, flujo de creación, imágenes, exportación PDF, importación `.json`/`.md`, personalización por prospecto, plantillas de industria, historial de versiones y respaldo/compartir.
