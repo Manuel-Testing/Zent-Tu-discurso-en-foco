@@ -13,7 +13,7 @@ export function Toast({ message, variant = 'success', onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className={`no-print fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 flex items-center gap-3 rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 shadow-xl ${
+      className={`no-print fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 flex items-center gap-3 rounded-xl border bg-white dark:bg-slate-900 px-4 py-3 shadow-xl ring-1 ring-black/5 dark:ring-white/10 zent-fade-in ${
         isError
           ? 'border-red-200 dark:border-red-800'
           : 'border-emerald-200 dark:border-emerald-800'

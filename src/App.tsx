@@ -1058,7 +1058,7 @@ export default function App() {
           onClick={() => setHelpOpen(true)}
           aria-label="Guía práctica e información del sistema"
           title="Guía práctica de Zent"
-          className="no-print fixed bottom-6 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 shadow-md hover:border-blue-700 hover:text-blue-700 dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors"
+          className="no-print fixed bottom-6 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 shadow-lg shadow-blue-700/10 dark:shadow-black/40 hover:border-blue-700 hover:text-blue-700 dark:hover:border-blue-500 dark:hover:text-blue-400 zent-hover-lift transition-colors"
         >
           <HelpCircle className="h-5 w-5" />
         </button>
