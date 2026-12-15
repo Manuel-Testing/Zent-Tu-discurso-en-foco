@@ -113,6 +113,7 @@ function truncateWords(text: string, maxWords: number): string {
 function cleanItem(text: string): string {
   const t = toCommercialText(text.replace(/^\s*[-•*+]\s+/, '').replace(/^\d+[.)]\s+/, ''));
   if (t.length < 4) return '';
+  if (t.endsWith(':')) return ''; // líneas introductorias ("La agencia obtiene…:"), no ítems
   return truncateWords(t, 22).replace(/[\s.]+$/, '');
 }
 
@@ -155,10 +156,14 @@ function isNumberedHeading(line: string): boolean {
   const m = line.match(/^\d+[.)]\s+(.*)$/);
   if (!m) return false;
   const inner = m[1].trim();
-  return inner.length >= 3 && inner.length <= 70 && !/[:.?]/.test(inner);
+  return inner.length >= 3 && inner.length <= 70 && !/[:.?]/.test(inner) && !/[;,]$/.test(inner);
 }
 
 function isEmojiHeading(line: string): boolean {
+  // Las viñetas (-, •, *, +) NO son encabezados: si el texto no termina en
+  // puntuación, un guion podría confundirse con un "emoji" inicial y el
+  // contenido (el propio título) se perdería al fusionar sub-secciones.
+  if (/^[-•*+]\s/.test(line)) return false;
   const m = line.match(/^[^\w\sáéíóúüñ]{1,4}\s+(.*)$/i);
   if (!m) return false;
   const inner = m[1].trim();
@@ -195,7 +200,9 @@ function buildSections(raw: string): { title: string; sections: DocSection[] } {
 
     if (!preambleDone) {
       // Título del documento: patrón "Project Brief: X" o primera línea corta.
-      const briefTitle = line.match(/^(?:project\s+brief|brief|producto|proyecto)\s*[:\-–—]\s*(.+)$/i);
+      const briefTitle = line.match(
+        /^(?:project\s+brief|brief|producto|proyecto)(?:\s+[a-záéíóúüñ]+){0,2}\s*[:\-–—]\s*(.+)$/i
+      );
       if (!title && briefTitle) {
         title = stripInlineMarkdown(briefTitle[1]);
         continue;
@@ -256,10 +263,14 @@ const SECTION_RULES: Array<{ kind: SectionKind; keys: string[] }> = [
   { kind: 'description', keys: ['resumen ejecutivo', 'resumen', 'descripcion', 'description', 'overview', 'acerca de', 'about', 'introduccion', 'intro', 'que es', 'summary', 'propuesta'] },
   { kind: 'targetAudience', keys: ['audiencia', 'audience', 'target', 'publico objetivo', 'para quien', 'usuarios', 'users', 'clientes objetivo', 'mercado'] },
   { kind: 'painPoints', keys: ['problema', 'problemas', 'pain', 'dolores', 'retos', 'challenges', 'que resuelve', 'necesidades', 'necesidad', 'friccion'] },
-  { kind: 'features', keys: ['caracteristicas', 'features', 'funcionalidades', 'funciones', 'capacidades', 'solucion que ofrece'] },
+  { kind: 'features', keys: ['caracteristicas', 'features', 'funcionalidades', 'funciones', 'capacidades', 'solucion', 'solucion que ofrece', 'que ofrecemos', 'nuestra solucion', 'propuesta de solucion'] },
+  // Reglas tempranas: «tesis de inversión» y «mensaje para inversionistas»
+  // contienen la palabra «inversión» y NO deben clasificarse como precio.
+  { kind: 'differentiators', keys: ['tesis', 'propuesta de valor', 'por que invertir', 'por que nosotros'] },
+  { kind: 'cta', keys: ['mensaje para inversionistas', 'inversionistas', 'proximas prioridades', 'proximo paso', 'proximos pasos'] },
   { kind: 'pricing', keys: ['precio', 'precios', 'pricing', 'inversion', 'costos', 'costo', 'planes', 'tarifas', 'licenciamiento'] },
   { kind: 'objections', keys: ['objeciones', 'objections', 'faq', 'preguntas frecuentes', 'frequently asked', 'dudas frecuentes', 'preguntas y respuestas', 'q&a'] },
-  { kind: 'differentiators', keys: ['diferenciador', 'diferenciadores', 'diferencias', 'ventajas', 'ventaja', 'why us', 'por que elegirnos', 'competencia', 'competidores', 'seguridad', 'backups', 'confianza'] },
+  { kind: 'differentiators', keys: ['diferenciador', 'diferenciadores', 'diferenciacion', 'diferencias', 'ventajas', 'ventaja', 'ventaja competitiva', 'why us', 'por que elegirnos', 'competencia', 'competidores', 'seguridad', 'backups', 'confianza'] },
   { kind: 'cta', keys: ['llamado a la accion', 'cta', 'siguiente paso', 'siguientes pasos', 'contacto', 'contactanos', 'como empezar', 'empezar', 'comenzar', 'agenda', 'next steps', 'get started'] },
   {
     kind: 'skip',
@@ -360,7 +371,7 @@ function extractQa(lines: string[]): string[] {
 function limitationToQa(rawItem: string): string | null {
   const t = toCommercialText(rawItem);
   if (!t) return null;
-  if (/100%\s*online|sin conexion|sin modo offline/i.test(t)) {
+  if (/100%\s*online|sin conexi[oó]n|modo sin conexi[oó]n|no tiene modo|offline/i.test(t)) {
     return '¿Funciona sin conexión a internet? → No: es una aplicación 100% online, siempre actualizada.';
   }
   if (/responsabilidad/i.test(t)) {
@@ -379,7 +390,7 @@ function limitationToQa(rawItem: string): string | null {
 
 function inferAudience(texts: string[]): string {
   const re =
-    /((?:agencias?|empresas?|negocios?|inmobiliarias?|clinicas?|hospitales?|distribuidores?|profesionales?|equipos?|cooperativas?|fundaciones?)\s+(?:[a-záéíóúüñ]+\s+){0,3}en\s+[A-ZÁÉÍÓÚÑ][\wáéíóúüñ]+)/;
+    /((?:agencias?|empresas?|negocios?|inmobiliarias?|cl[ií]nicas?|hospitales?|distribuidores?|profesionales?|equipos?|cooperativas?|fundaciones?)\s+(?:[a-záéíóúüñ]+\s+){0,3}en\s+[A-ZÁÉÍÓÚÑ][\wáéíóúüñ]+)/;
   for (const text of texts) {
     const m = text.match(re);
     if (m) return truncateWords(m[1], 10);
@@ -469,8 +480,17 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
     if (kind === 'pricing' || kind === 'cta') {
       const paragraph = sectionParagraph(section.lines) || sectionBullets(section.lines).join('; ');
       if (paragraph && !brief[kind]) {
-        brief[kind] = truncateWords(paragraph, 24);
-        filledFromDoc.push(FIELD_LABELS[kind]);
+        // El precio solo se acepta si realmente habla de precios: evita que
+        // secciones tipo «tesis de inversión» contaminen el campo de precio.
+        const looksLikePricing =
+          kind !== 'pricing' ||
+          /\d|precio|costo|inversi[oó]n|d[oó]lar|bol[ií]var|usd|mes|a[ñn]o|licencia|suscripci[oó]n|plan|convenir|consultar|cotizaci[oó]n|gratuit/i.test(
+            paragraph
+          );
+        if (looksLikePricing) {
+          brief[kind] = truncateWords(paragraph, 24);
+          filledFromDoc.push(FIELD_LABELS[kind]);
+        }
       }
       continue;
     }

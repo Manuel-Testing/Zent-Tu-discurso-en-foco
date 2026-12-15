@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.2`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.3`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -78,7 +78,13 @@ Objetivo: que ninguna información se corte al proyectar ni al exportar.
 
 ---
 
-## v1.6.2 — Corrección del auto-ajuste *(Completado — versión actual)*
+## v1.6.2 — Corrección del auto-ajuste *(Completado)*
 
 - **Escala exacta sin desbordes *(disponible)*:** el auto-ajuste de las láminas usa `transform: scale()` con compensación exacta de ancho/altura — el contenido encoge uniforme, sigue llenando la lámina y no se desborda por los bordes (corrección de la primera implementación con `zoom` CSS).
+
+---
+
+## v1.6.3 — Extracción fiable de briefs en prosa *(Completado — versión actual)*
+
+- **Briefs narrativos bien extraídos *(disponible)*:** el traductor documento → brief ahora entiende briefs en prosa con secciones numeradas (Tesis, Problema, Solución ofrecida, Diferenciación comercial, Limitaciones, Prioridades, Mensaje final). Corrige la pérdida de viñetas cortas (confundidas con encabezados), el falso positivo de «tesis de inversión» como precio y el título «Brief comercial — X» (el nombre queda «X»). El precio solo se toma del documento si realmente habla de precios: jamás se inventa.
 
