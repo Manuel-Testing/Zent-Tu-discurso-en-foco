@@ -306,22 +306,27 @@ function sectionParagraph(lines: string[]): string {
 }
 
 function sectionBullets(lines: string[]): string[] {
-  const bullets: string[] = [];
+  const direct: string[] = [];
+  const proseItems: string[] = [];
   for (const line of lines) {
     const isBullet = /^[-•*+]\s/.test(line) || /^\d+[.)]\s/.test(line);
     const isLabel = /^[^:]{2,40}:\s+\S/.test(stripInlineMarkdown(line));
     if (isBullet || isLabel) {
       const item = cleanItem(line);
-      if (item) bullets.push(item);
+      if (item) direct.push(item);
     } else {
       // Prosa: convertir oraciones en elementos de lista.
       for (const sentence of toSentences(stripInlineMarkdown(line))) {
         const item = cleanItem(sentence);
-        if (item) bullets.push(item);
+        if (item) proseItems.push(item);
       }
     }
   }
-  return dedupe(bullets);
+  // Con viñetas presentes, la prosa solo aporta etiquetas cortas (p. ej.
+  // «Catálogo inmobiliario público»); las oraciones largas son marco
+  // narrativo y ensucian las listas. Sin viñetas, la prosa es la fuente.
+  const shortProse = proseItems.filter((i) => i.split(/\s+/).length <= 8);
+  return dedupe(direct.length ? [...direct, ...shortProse] : proseItems);
 }
 
 function dedupe(items: string[]): string[] {

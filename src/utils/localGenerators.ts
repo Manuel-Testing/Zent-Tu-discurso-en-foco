@@ -94,6 +94,33 @@ export function parseRawBriefText(raw: string): ProductBrief {
   return brief;
 }
 
+/** Celda o frase corta: respeta «Etiqueta: resto» y acota a un tope de palabras. */
+const TRAILING_STOP = /(?:\s+(?:y|ni|o|u|de|del|la|el|los|las|un|una|unos|unas|con|en|para|por|sin|sobre|al|a|e))+$/i;
+
+function shortCell(text: string, maxWords = 10): string {
+  const t = text.trim().replace(/[.\s]+$/, '');
+  const words = t.split(/\s+/).filter(Boolean);
+  if (words.length <= maxWords) return t;
+  const cut = (ws: string[]) =>
+    ws
+      .join(' ')
+      .replace(/,+$/, '')
+      .replace(TRAILING_STOP, '')
+      .trim();
+  const m = t.match(/^([^:]{2,40}):\s+(.+)$/);
+  const head = m ? m[1].trim().split(/\s+/).filter(Boolean) : [];
+  if (m && head.length > 0 && head.length < maxWords) {
+    const tail = m[2].replace(/[.\s]+$/, '').split(/\s+/).filter(Boolean).slice(0, maxWords - head.length);
+    return `${cut(head)}: ${cut(tail)}…`;
+  }
+  return `${cut(words.slice(0, maxWords))}…`;
+}
+
+/** Quita puntuación/ellipsis finales para componer frases sin doble puntuación. */
+function frag(text: string): string {
+  return text.trim().replace(/[….,;:]+$/, '').trim();
+}
+
 export function generateLocalPresentationDeck(brief: ProductBrief): PresentationDeck {
   const product = brief.productName.trim() || '[PENDIENTE: Nombre del producto]';
   const description = brief.description.trim() || '[PENDIENTE: Descripción del producto]';
@@ -119,24 +146,31 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
   const d2 = diffs[1] || f2;
   const d3 = diffs[2] || f3;
 
+  // «Etiqueta: resto» con etiqueta corta (≤ 5 palabras) se compone como frase
+  // natural; las oraciones largas van acotadas y sin verbo pegado.
+  const d1Label = d1.match(/^([^:]{2,40}):\s+(.+)$/);
+  const d1IsLabel = Boolean(
+    d1Label && d1Label[1].trim().split(/\s+/).length <= 5 && !d1Label[1].startsWith('[PENDIENTE')
+  );
+
   const comparisonRows: ComparisonRow[] = [
     {
       criteria: 'Proceso diario',
-      today: p1,
+      today: shortCell(p1),
       others: 'Herramientas genéricas sin adaptación local',
-      product: d1,
+      product: shortCell(d1),
     },
     {
       criteria: 'Control y supervisión',
-      today: p2,
+      today: shortCell(p2),
       others: 'Flujos complejos difíciles de adoptar',
-      product: d2,
+      product: shortCell(d2),
     },
     {
       criteria: 'Implementación',
       today: 'Trabajo manual disperso',
       others: 'Semanas o meses de configuración',
-      product: d3,
+      product: shortCell(d3),
     },
     {
       criteria: 'Inversión',
@@ -249,8 +283,10 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
         title: 'Por qué elegir esta alternativa',
         subtitle: 'Comparativa transparente frente al método actual y opciones genéricas.',
         bullets: [
-          `Frente a lo que haces hoy: eliminas el desgaste de ${p1}.`,
-          `Frente a soluciones genéricas: obtienes ${d1}.`,
+          `Frente a lo que haces hoy: eliminas el desgaste de ${frag(shortCell(p1, 8))}.`,
+          d1IsLabel && d1Label
+            ? `Frente a soluciones genéricas: tienes ${d1Label[1].trim().toLowerCase()}: ${frag(shortCell(d1Label[2], 8))}.`
+            : `Frente a soluciones genéricas: ${frag(shortCell(d1, 9))}.`,
           `Enfoque práctico: pensado específicamente para ${audience}.`,
         ],
         comparison_rows: comparisonRows,
