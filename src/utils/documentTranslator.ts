@@ -114,7 +114,7 @@ function cleanItem(text: string): string {
   const t = toCommercialText(text.replace(/^\s*[-•*+]\s+/, '').replace(/^\d+[.)]\s+/, ''));
   if (t.length < 4) return '';
   if (t.endsWith(':')) return ''; // líneas introductorias ("La agencia obtiene…:"), no ítems
-  return truncateWords(t, 22).replace(/[\s.]+$/, '');
+  return truncateWords(t, 22).replace(/[\s.;]+$/, '');
 }
 
 function toSentences(paragraph: string): string[] {
@@ -170,6 +170,14 @@ function isEmojiHeading(line: string): boolean {
   return inner.length >= 3 && inner.length <= 60 && !/[:.?]/.test(inner);
 }
 
+/** Encabezado en negrita aislado: «**Título**» o «__Título__» en su propia línea. */
+function boldHeading(line: string): string | null {
+  const m = line.match(/^\*\*([^*]{2,70})\*\*$|^__([^_]{2,70})__$/);
+  if (!m) return null;
+  const inner = (m[1] ?? m[2]).trim();
+  return inner.length >= 2 ? inner : null;
+}
+
 function buildSections(raw: string): { title: string; sections: DocSection[] } {
   const lines = raw.split('\n');
   const sections: DocSection[] = [];
@@ -182,16 +190,23 @@ function buildSections(raw: string): { title: string; sections: DocSection[] } {
     if (!line) continue;
 
     const mdHeading = line.match(/^(#{1,6})\s+(.*)$/);
+    const bold = boldHeading(line);
     const numbered = isNumberedHeading(line);
     const emoji = isEmojiHeading(line);
 
-    if (mdHeading || numbered || emoji) {
-      const text = mdHeading ? mdHeading[2] : numbered ? line.replace(/^\d+[.)]\s+/, '') : line.replace(/^[^\w\sáéíóúüñ]{1,4}\s+/i, '');
+    // El primer «**Título**» aislado es el nombre del producto/documento.
+    if (!preambleDone && !title && bold) {
+      title = stripInlineMarkdown(bold);
+      continue;
+    }
+
+    if (mdHeading || bold || numbered || emoji) {
+      const text = mdHeading ? mdHeading[2] : bold ? bold : numbered ? line.replace(/^\d+[.)]\s+/, '') : line.replace(/^[^\w\sáéíóúüñ]{1,4}\s+/i, '');
       preambleDone = true;
       current = {
         title: text,
         norm: normalizeHeading(text),
-        level: mdHeading ? mdHeading[1].length : numbered ? 1 : 2,
+        level: mdHeading ? mdHeading[1].length : bold ? 2 : numbered ? 1 : 2,
         lines: [],
       };
       sections.push(current);
@@ -229,18 +244,41 @@ function buildSections(raw: string): { title: string; sections: DocSection[] } {
   return { title, sections };
 }
 
-/** Fusiona sub-secciones no mapeadas dentro de su sección padre. */
+/** Fusiona sub-secciones no mapeadas y secciones huérfanas (encabezados sin
+ *  clasificar) dentro de su sección padre; los huérfanos sin padre alimentan
+ *  el preámbulo. Las secciones omitidas a propósito (tecnología, roadmap…)
+ *  se descartan, nunca se fusionan. */
 function mergeSubSections(sections: DocSection[]): DocSection[] {
+  const intentionalSkip = (norm: string): boolean => {
+    const rule = SECTION_RULES.find((r) => r.kind === 'skip');
+    return Boolean(rule && rule.keys.some((k) => norm.includes(k)));
+  };
+  // El preámbulo se construye aparte y se antepone al final: dentro de
+  // `merged` el rule de niveles (level > last.level) lo tomaría como destino
+  // y se comería todas las secciones posteriores.
+  let pre: DocSection | null = null;
   const merged: DocSection[] = [];
   for (const section of sections) {
     const last = merged[merged.length - 1];
-    if (last && section.level > last.level) {
+    const kind = classifySection(section.norm);
+    const isOrphan =
+      kind === 'skip' &&
+      !intentionalSkip(section.norm) &&
+      section.title.length <= 80;
+    if (last && (section.level > last.level || (isOrphan && classifySection(last.norm) !== 'skip'))) {
+      if (isOrphan) last.lines.push(`- ${section.title}`);
       last.lines.push(...section.lines);
+    } else if (isOrphan && !last) {
+      // Subtítulo huérfano al inicio: su título y líneas son preámbulo.
+      // La prosa va primero (sectionParagraph se detiene en la 1ª viñeta).
+      if (!pre) pre = { title: '(preámbulo)', norm: '(preámbulo)', level: 1, lines: [] };
+      pre.lines.push(...section.lines);
+      pre.lines.push(`- ${section.title}`);
     } else {
       merged.push({ ...section, lines: [...section.lines] });
     }
   }
-  return merged;
+  return pre ? [pre, ...merged] : merged;
 }
 
 /* -------------------------- mapeo de campos -------------------------- */
@@ -258,19 +296,21 @@ type FieldKey =
 type SectionKind = FieldKey | 'limitations' | 'scope' | 'skip';
 
 const SECTION_RULES: Array<{ kind: SectionKind; keys: string[] }> = [
+  // Primero: «Propuesta de valor» es el cierre (CTA), no una descripción.
+  { kind: 'cta', keys: ['propuesta de valor', 'cierre', 'llamado final'] },
   { kind: 'limitations', keys: ['limitaciones', 'limitations', 'gestion de expectativas', 'expectativas', 'que no hace', 'fuera de alcance'] },
   { kind: 'scope', keys: ['alcance', 'scope'] },
   { kind: 'description', keys: ['resumen ejecutivo', 'resumen', 'descripcion', 'description', 'overview', 'acerca de', 'about', 'introduccion', 'intro', 'que es', 'summary', 'propuesta'] },
-  { kind: 'targetAudience', keys: ['audiencia', 'audience', 'target', 'publico objetivo', 'para quien', 'usuarios', 'users', 'clientes objetivo', 'mercado'] },
-  { kind: 'painPoints', keys: ['problema', 'problemas', 'pain', 'dolores', 'retos', 'challenges', 'que resuelve', 'necesidades', 'necesidad', 'friccion'] },
-  { kind: 'features', keys: ['caracteristicas', 'features', 'funcionalidades', 'funciones', 'capacidades', 'solucion', 'solucion que ofrece', 'que ofrecemos', 'nuestra solucion', 'propuesta de solucion'] },
+  { kind: 'targetAudience', keys: ['audiencia', 'audience', 'target', 'publico objetivo', 'para quien', 'ideal para', 'pensado para', 'usuarios', 'users', 'clientes objetivo', 'mercado'] },
+  { kind: 'painPoints', keys: ['problema', 'problemas', 'reto', 'retos', 'pain', 'dolores', 'challenges', 'que resuelve', 'necesidades', 'necesidad', 'friccion'] },
+  { kind: 'features', keys: ['caracteristicas', 'features', 'funcionalidades', 'funciones', 'capacidades', 'solucion', 'solucion que ofrece', 'que ofrecemos', 'nuestra solucion', 'propuesta de solucion', 'catalogo', 'ficha', 'fichas', 'gestion', 'captacion', 'captaciones', 'asesor', 'asesores'] },
   // Reglas tempranas: «tesis de inversión» y «mensaje para inversionistas»
   // contienen la palabra «inversión» y NO deben clasificarse como precio.
-  { kind: 'differentiators', keys: ['tesis', 'propuesta de valor', 'por que invertir', 'por que nosotros'] },
+  { kind: 'differentiators', keys: ['tesis', 'por que invertir', 'por que nosotros'] },
   { kind: 'cta', keys: ['mensaje para inversionistas', 'inversionistas', 'proximas prioridades', 'proximo paso', 'proximos pasos'] },
   { kind: 'pricing', keys: ['precio', 'precios', 'pricing', 'inversion', 'costos', 'costo', 'planes', 'tarifas', 'licenciamiento'] },
   { kind: 'objections', keys: ['objeciones', 'objections', 'faq', 'preguntas frecuentes', 'frequently asked', 'dudas frecuentes', 'preguntas y respuestas', 'q&a'] },
-  { kind: 'differentiators', keys: ['diferenciador', 'diferenciadores', 'diferenciacion', 'diferencias', 'ventajas', 'ventaja', 'ventaja competitiva', 'why us', 'por que elegirnos', 'competencia', 'competidores', 'seguridad', 'backups', 'confianza'] },
+  { kind: 'differentiators', keys: ['diferenciador', 'diferenciadores', 'diferenciacion', 'diferencias', 'ventajas', 'ventaja', 'ventaja competitiva', 'why us', 'por que elegirnos', 'competencia', 'competidores', 'seguridad', 'backups', 'confianza', 'marca blanca', 'beneficio', 'beneficios', 'control de informacion'] },
   { kind: 'cta', keys: ['llamado a la accion', 'cta', 'siguiente paso', 'siguientes pasos', 'contacto', 'contactanos', 'como empezar', 'empezar', 'comenzar', 'agenda', 'next steps', 'get started'] },
   {
     kind: 'skip',
@@ -279,7 +319,7 @@ const SECTION_RULES: Array<{ kind: SectionKind; keys: string[] }> = [
       'degradacion', 'despliegue', 'deployment', 'infraestructura', 'instalacion',
       'desarrollo', 'development', 'contributing', 'contribuciones', 'changelog',
       'historial de cambios', 'licencia', 'documentacion de referencia', 'roadmap',
-      'notas de version', 'pruebas unitarias',
+      'notas de version', 'pruebas unitarias', 'potencial comercial',
     ],
   },
 ];
@@ -477,8 +517,14 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
 
     if (kind === 'targetAudience') {
       if (!brief.targetAudience) {
-        const paragraph = sectionParagraph(section.lines);
-        if (paragraph) brief.targetAudience = truncateWords(paragraph, 16);
+        const bullets = sectionBullets(section.lines);
+        const paragraph = bullets.length
+          ? truncateWords(bullets.join(', '), 16)
+          : sectionParagraph(section.lines);
+        if (paragraph) {
+          brief.targetAudience = truncateWords(paragraph, 16);
+          filledFromDoc.push(FIELD_LABELS.targetAudience);
+        }
       }
       continue;
     }
@@ -521,10 +567,23 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
           ...items.filter((i) => !/^(inicia|soporte para|incluye soporte)/i.test(i)),
           ...items.filter((i) => /^(inicia|soporte para|incluye soporte)/i.test(i)),
         ];
+        // Las características más descriptivas primero (los fragmentos
+        // cortos tipo «su logotipo;» no deben tapar capacidades reales) y el
+        // corte va DESPUÉS de ordenar, o los ítems largos se pierden en
+        // listas de más de 8 viñetas (p. ej. «calculadora de precio…»).
+        items = [...items]
+          .sort((a, b) => b.split(/\s+/).length - a.split(/\s+/).length)
+          .slice(0, 8);
+      } else {
+        items = items.slice(0, 8);
       }
-      items = items.slice(0, 8);
       if (items.length) {
-        brief[kind] = dedupe([...brief[kind], ...items]).slice(0, 8);
+        brief[kind] =
+          kind === 'features'
+            ? dedupe([...brief.features, ...items])
+                .sort((a, b) => b.split(/\s+/).length - a.split(/\s+/).length)
+                .slice(0, 8)
+            : dedupe([...brief[kind], ...items]).slice(0, 8);
         filledFromDoc.push(FIELD_LABELS[kind]);
       }
       continue;

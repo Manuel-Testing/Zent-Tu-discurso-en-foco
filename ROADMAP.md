@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.5`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.6`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -96,8 +96,14 @@ Objetivo: que ninguna información se corte al proyectar ni al exportar.
 
 ---
 
-## v1.6.5 — El brief basta *(Completado — versión actual)*
+## v1.6.5 — El brief basta *(Completado)*
 
 Objetivo: generar → subir capturas → presentar. Sin rellenar lo que el brief ya confirma.
 - **El generador agota el documento *(disponible)*:** regla de producto — `[PENDIENTE]` solo para datos que el documento realmente NO trae (precio exacto, clientes/métricas reales) y acciones del usuario (capturas, política de salida de datos). Las exclusiones declaradas («lo que NO incluye») ahora viajan en el brief (`notIncluded`) y alimentan las slides de inversión y comparación; la slide de respaldo se compone con piloto y onboarding del propio modelo de negocio. Con un brief completo, el deck queda con ~5 «por confirmar» y todos son tuyos por naturaleza.
+
+---
+
+## v1.6.6 — Briefs comerciales con encabezados en negrita *(Completado — versión actual)*
+
+- **Briefs comerciales reales bien extraídos *(disponible)*:** el documento comercial clásico —encabezados en negrita (`**Título**`), subtítulos «huérfanos» que titulan la sección anterior (p. ej. «Fichas comerciales» dentro de «Catálogo»), viñetas de beneficios sin sección propia— ahora se interpreta en vez de colapsar al preámbulo (antes: 42 «por confirmar»; ahora: ~9, y solo por datos ausentes del documento). Las secciones meta («Un producto con potencial comercial») se descartan, las características más descriptivas encabezan la lista y la descripción sale de la prosa inicial real.
 
