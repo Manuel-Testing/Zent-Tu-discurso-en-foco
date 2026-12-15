@@ -104,6 +104,10 @@ check(
   'las etiquetas cortas se priorizan sobre la prosa larga (diferenciadores)',
   /marca propia/i.test(b.differentiators[0] ?? '')
 );
+check(
+  'las limitaciones alimentan «lo que NO incluye» (notIncluded)',
+  (b.notIncluded?.length ?? 0) >= 2
+);
 check('objeciones tipo Pregunta → Respuesta desde limitaciones', b.objections.length >= 2);
 check('objeciones con formato «→»', b.objections.every((o) => o.includes('→')));
 check('cta desde «Próximas prioridades» / «Mensaje para inversionistas»', b.cta.length > 0);

@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.4`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.5`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -90,7 +90,14 @@ Objetivo: que ninguna información se corte al proyectar ni al exportar.
 
 ---
 
-## v1.6.4 — Slides de comparación limpias *(Completado — versión actual)*
+## v1.6.4 — Slides de comparación limpias *(Completado)*
 
 - **Tabla y frases de comparación impecables *(disponible)*:** las celdas de la slide «vs la Competencia» se acotan con cortes inteligentes (sin palabras colgantes), las etiquetas cortas («Marca propia: …») se priorizan sobre la prosa narrativa larga y el punto «Frente a soluciones genéricas» compone frases naturales (sin verbos pegados). Regla editorial de listas: con viñetas presentes, la prosa solo aporta etiquetas cortas.
+
+---
+
+## v1.6.5 — El brief basta *(Completado — versión actual)*
+
+Objetivo: generar → subir capturas → presentar. Sin rellenar lo que el brief ya confirma.
+- **El generador agota el documento *(disponible)*:** regla de producto — `[PENDIENTE]` solo para datos que el documento realmente NO trae (precio exacto, clientes/métricas reales) y acciones del usuario (capturas, política de salida de datos). Las exclusiones declaradas («lo que NO incluye») ahora viajan en el brief (`notIncluded`) y alimentan las slides de inversión y comparación; la slide de respaldo se compone con piloto y onboarding del propio modelo de negocio. Con un brief completo, el deck queda con ~5 «por confirmar» y todos son tuyos por naturaleza.
 

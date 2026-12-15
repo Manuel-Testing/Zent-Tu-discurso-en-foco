@@ -416,6 +416,7 @@ const FIELD_LABELS: Record<keyof ProductBrief, string> = {
   objections: 'Objeciones',
   differentiators: 'Diferenciadores',
   cta: 'Llamado a la acción',
+  notIncluded: 'Lo que NO incluye',
   hasLiveDemo: 'Demo en vivo',
   hasRealScreenshots: 'Capturas reales',
   screenshotsDescription: 'Descripción de capturas',
@@ -540,6 +541,11 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
 
     if (kind === 'limitations') {
       const items = sectionBullets(section.lines);
+      // Las limitaciones también alimentan «lo que NO incluye» del brief.
+      if (items.length && !(brief.notIncluded && brief.notIncluded.length)) {
+        brief.notIncluded = items.slice(0, 8);
+        filledFromDoc.push(FIELD_LABELS.notIncluded);
+      }
       const pairs = items
         .map((item) => limitationToQa(item))
         .filter((q): q is string => Boolean(q));
@@ -567,6 +573,8 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
             .map((p) => cleanItem(p))
             .filter(Boolean);
           if (items.length) {
+            brief.notIncluded = dedupe([...(brief.notIncluded ?? []), ...items]).slice(0, 8);
+            filledFromDoc.push(FIELD_LABELS.notIncluded);
             brief.differentiators = dedupe([
               ...brief.differentiators,
               `Alcance claro y honesto: definimos desde el inicio lo que no incluye (${truncateWords(items.join(', '), 12)}), sin sorpresas`,
@@ -631,6 +639,7 @@ export function parseDocumentToBrief(raw: string): BriefExtraction {
   if (!brief.pricing) missingFields.push(FIELD_LABELS.pricing);
   if (!brief.objections.length) missingFields.push(FIELD_LABELS.objections);
   if (!brief.differentiators.length) missingFields.push(FIELD_LABELS.differentiators);
+  if (!brief.notIncluded?.length) missingFields.push(FIELD_LABELS.notIncluded);
   if (!brief.cta) missingFields.push(FIELD_LABELS.cta);
 
   if (filledFromDoc.length) {

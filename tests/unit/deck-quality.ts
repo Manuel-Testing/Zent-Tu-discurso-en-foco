@@ -1,7 +1,9 @@
 // Prueba unitaria: calidad de las slides generadas — celdas de comparación
-// acotadas y frases con gramática correcta. Contenido 100% sintético.
+// acotadas, frases con gramática correcta y [PENDIENTE] solo para datos que
+// el documento realmente NO trae. Contenido 100% sintético.
 // Correr con: bun tests/unit/deck-quality.ts  (o tsx)
 import { generateLocalPresentationDeck } from '../../src/utils/localGenerators';
+import { auditDeck } from '../../src/utils/deckValidation';
 import { ProductBrief } from '../../src/types';
 
 let failed = 0;
@@ -18,10 +20,21 @@ const brief: ProductBrief = {
   description: 'Plataforma de gestión documental para clínicas.',
   targetAudience: 'clínicas privadas en Colombia',
   tone: 'conversacional',
-  painPoints: ['Historias dispersas entre papel y hojas de cálculo.'],
-  features: ['búsqueda por paciente y fecha.'],
+  // Brief COMPLETO (como los briefs narrativos reales): solo faltan precio,
+  // clientes reales y capturas — los datos que únicamente el usuario aporta.
+  painPoints: [
+    'Historias dispersas entre papel y hojas de cálculo.',
+    'Difícil control sobre documentos privados.',
+    'Procesos manuales para generar recetas y materiales.',
+  ],
+  features: [
+    'búsqueda por paciente, fecha y especialidad.',
+    'recetas y órdenes en PDF con identidad propia.',
+    'bóveda privada de documentos con permisos por perfil.',
+    'fichas del paciente con hasta 12 imágenes.',
+  ],
   pricing: '',
-  objections: [],
+  objections: ['¿Funciona sin conexión a internet? → No: es 100% online, siempre actualizada.'],
   differentiators: [
     // Prosa narrativa larga (como en briefs reales) + etiquetas cortas.
     'DocSafe propone una solución vertical para un problema concreto: las clínicas necesitan ordenar su información sensible sin procesos manuales que consuman tiempo del equipo.',
@@ -30,6 +43,7 @@ const brief: ProductBrief = {
     'Despliegue dedicado: cada cliente dispone de una instancia separada.',
   ],
   cta: 'Agenda una demo con el equipo.',
+  notIncluded: ['el producto es online y no tiene modo offline.', 'no incluye IA generativa.'],
   hasLiveDemo: false,
   hasRealScreenshots: false,
   screenshotsDescription: '',
@@ -62,6 +76,26 @@ if (s7 && s7.comparison_rows) {
   check('punto 2 sin doble puntuación final («….» / «…」.)', !/\.\.$|…\.$/.test(bullet2));
   check('punto 2 termina en punto', bullet2.endsWith('.'));
 }
+
+// Regla de producto: el generador debe agotar el brief antes de pedir datos.
+// Solo deben quedar [PENDIENTE] para lo que el documento NO trae (precio,
+// clientes reales) o para acciones del usuario (capturas, política de salida).
+const s8 = deck.slides.find((s) => s.order === 8);
+const s9 = deck.slides.find((s) => s.order === 9);
+check('slide 9 «Qué NO incluye» se llena desde el documento', !(s9?.bullets[1] ?? '').includes('[PENDIENTE'));
+check(
+  'slide 9 no repite el marcador de precio en notas ni guía visual',
+  !(s9?.presenter_notes ?? '').includes('[PENDIENTE') && !(s9?.visual_hint ?? '').includes('[PENDIENTE')
+);
+check(
+  'slide 8 solo pide testimonios reales (1 marcador)',
+  (s8?.bullets.filter((b) => b.includes('[PENDIENTE')) ?? []).length === 1
+);
+const audit = auditDeck(deck, false);
+check(
+  `el deck completo deja ≤ 5 pendientes (solo datos ausentes del documento) — hoy: ${audit.totalPending}`,
+  audit.totalPending <= 5
+);
 
 if (failed) {
   console.error(`\n${failed} comprobación(es) fallaron ❌`);
