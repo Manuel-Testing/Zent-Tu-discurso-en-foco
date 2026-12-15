@@ -1,7 +1,7 @@
 {
   "name": "zent-tu-discurso-en-foco",
   "private": true,
-  "version": "1.6.3",
+  "version": "1.6.4",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:unit": "tsx tests/unit/roundtrip-md.ts && tsx tests/unit/backup-share.ts && tsx tests/unit/document-extractor.ts",
+    "test:unit": "tsx tests/unit/roundtrip-md.ts && tsx tests/unit/backup-share.ts && tsx tests/unit/document-extractor.ts && tsx tests/unit/deck-quality.ts",
     "test:smoke": "node tests/smoke/run.mjs"
   },
   "dependencies": {

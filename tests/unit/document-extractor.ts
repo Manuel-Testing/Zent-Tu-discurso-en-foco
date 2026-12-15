@@ -100,6 +100,10 @@ check(
     b.differentiators.some((d) => /marca propia/i.test(d)) &&
     b.differentiators.some((d) => /soluci[oó]n vertical/i.test(d))
 );
+check(
+  'las etiquetas cortas se priorizan sobre la prosa larga (diferenciadores)',
+  /marca propia/i.test(b.differentiators[0] ?? '')
+);
 check('objeciones tipo Pregunta → Respuesta desde limitaciones', b.objections.length >= 2);
 check('objeciones con formato «→»', b.objections.every((o) => o.includes('→')));
 check('cta desde «Próximas prioridades» / «Mensaje para inversionistas»', b.cta.length > 0);

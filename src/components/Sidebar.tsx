@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { SavedDeckRecord } from '../types';
 
 // Mantener sincronizado con package.json (ver AGENTS.md → "versiones sincronizadas").
-const APP_VERSION = 'v1.6.3';
+const APP_VERSION = 'v1.6.4';
 
 export type WorkspaceTab = 'inicio' | 'presentacion' | 'guia' | 'brief' | 'json' | 'guardadas';
 export type GuideSubView = 'reader' | 'edit' | 'brief';
