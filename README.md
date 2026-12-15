@@ -1,4 +1,4 @@
-# Zent — Tu discurso, en foco (`v1.6.2`)
+# Zent — Tu discurso, en foco (`v1.6.3`)
 
 Plataforma web interactiva diseñada para crear, editar, proyectar y exportar **presentaciones comerciales B2B de 12 slides** y **guías de capacitación paso a paso** pensadas para clientes y equipos operativos en Latinoamérica.
 
@@ -40,7 +40,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 
 ### Crear
 - **Wizard de creación en 3 pasos:** 1) Origen (subir documento / formulario / duplicar una guardada), 2) revisar el brief autocompletado con chips de campos faltantes, 3) crear las 12 slides.
-- **Traductor local documento → brief:** lee README/Project Brief/notas (`.md`/`.txt`, también pegados desde WhatsApp/correo), traduce jerga técnica a lenguaje comercial (sin API keys) y marca lo ausente como `[PENDIENTE]`, sin inventar datos.
+- **Traductor local documento → brief:** lee README/Project Brief/notas (`.md`/`.txt`, también pegados desde WhatsApp/correo) — incluidos **briefs en prosa con secciones** (Tesis, Problema, Solución, Diferenciación…) —, traduce jerga técnica a lenguaje comercial (sin API keys) y marca lo ausente como `[PENDIENTE]`, sin inventar datos.
 - **Plantillas de Brief por industria LATAM:** puntos de partida editables para Inmobiliaria/PropTech, Salud/Clínicas, Logística/Distribución y Servicios B2B, con marcadores `[NOMBRE DEL PRODUCTO]`, `[EMPRESA]`, `[PRECIO]` y `[OBJECION]` por completar (contenido genérico, sin datos de clientes).
 - **Duplicar y personalizar por prospecto:** la Biblioteca crea copias exactas; la **personalización rápida** reemplaza los marcadores `[EMPRESA]`, `[PRECIO]` y `[OBJECION]` en todo el brief y las slides, y renombra el título con la empresa.
 - **Importar archivos externos:** subir un `.json` de presentación (Salida JSON o paquete con brief) o un **Guion Markdown `.md`** exportado por Zent, y editarlo visualmente sin copiar y pegar (round-trip completo, con validación estricta).
@@ -88,6 +88,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 | `v1.6.0` | Offline e instalable (PWA con Service Worker) + pulido de interfaz | ✅ Completado |
 | `v1.6.1` | Contenido completo en proyección y PDF: auto-ajuste de escala en las láminas (sin cortes) | ✅ Completado |
 | `v1.6.2` | Corrección del auto-ajuste: escala exacta (`transform`) sin desbordes horizontales | ✅ Completado |
+| `v1.6.3` | Extracción de briefs en prosa fiable: secciones completas, viñetas sin pérdidas y precio nunca inventado | ✅ Completado |
 
 El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 
@@ -96,7 +97,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 ## 5. Arquitectura y archivos clave
 
 ```text
-├── package.json                      # Versión v1.6.2 y scripts de ejecución
+├── package.json                      # Versión v1.6.3 y scripts de ejecución
 ├── vite.config.ts                    # Configuración Vite con base '/zent/' en build y fallback 404.html
 ├── .github/workflows/deploy.yml      # Flujo automático de despliegue a GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000)
@@ -107,7 +108,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 │   └── icons/                        # Iconos de la app (192, 512 y apple-touch 180)
 ├── README.md                         # Visión general del sistema (este archivo)
 ├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
-├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.2)
+├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.3)
 ├── tests/
 │   ├── unit/                         # Pruebas unitarias (tsx): round-trip Markdown, respaldo y HTML compartido
 │   └── smoke/                        # Suite de humo jsdom: 10 escenarios del flujo completo sobre el build real
