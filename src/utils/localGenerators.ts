@@ -133,6 +133,7 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
   const features = cleanList(brief.features);
   const diffs = cleanList(brief.differentiators);
   const objections = cleanList(brief.objections);
+  const notIncluded = cleanList(brief.notIncluded ?? []);
 
   const p1 = pains[0] || '[PENDIENTE: Problema principal 1]';
   const p2 = pains[1] || '[PENDIENTE: Problema principal 2]';
@@ -251,7 +252,7 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
         presenter_notes: `Así es la experiencia real cuando tu equipo abre ${product}. Todo está pensado en pasos cortos para que nadie pierda tiempo aprendiendo pantallas complicadas.`,
         visual_hint: brief.hasRealScreenshots
           ? `Capturas reales disponibles: ${brief.screenshotsDescription || 'vistas principales del sistema'}.`
-          : '[PENDIENTE: agregar capturas reales o mockup funcional del flujo principal].',
+          : '[PENDIENTE: pendiente de tu parte — sube las capturas reales del producto (PNG/JPG/WebP) desde el editor].',
       },
       {
         order: 5,
@@ -303,17 +304,15 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
         bullets: [
           brief.hasLiveDemo
             ? `Demo en vivo disponible: podemos recorrer ${product} paso a paso sobre tu caso concreto.`
-            : 'Demo en vivo: [PENDIENTE: confirmar disponibilidad de recorrido guiado].',
-          'Casos de éxito y testimonios de clientes: [PENDIENTE: agregar métricas o citas verificables].',
-          brief.hasRealScreenshots
-            ? `Material visual listo: ${brief.screenshotsDescription || 'capturas reales del producto'}.`
-            : 'Capturas de referencia: [PENDIENTE: adjuntar vistas reales].',
+            : `Piloto con tu agencia: prueba ${product} en tu operación real antes de escalarlo.`,
+          'Onboarding acompañado: configuración de marca, dominio y datos iniciales.',
+          'Casos de éxito y testimonios: [PENDIENTE: añade aquí tu primer cliente piloto o métricas reales].',
         ],
         presenter_notes: `No hace falta imaginar cómo funciona. ${
           brief.hasLiveDemo
             ? 'Podemos abrir una demostración en vivo ahora mismo o agendar una sesión corta con tu equipo.'
-            : 'Podemos revisar juntos los escenarios reales de tu empresa.'
-        } Los testimonios específicos quedan marcados para completar con casos de tu sector.`,
+            : 'Podemos empezar con un piloto acotado en tu agencia y revisar juntos los escenarios reales.'
+        } Cuando tengas tu primer cliente piloto o métricas verificables, sustituye esa línea por esas citas reales.`,
         visual_hint: brief.hasRealScreenshots
           ? `Capturas reales de ${brief.screenshotsDescription || product}.`
           : 'Espacio para captura real de demo o logotipo de cliente piloto.',
@@ -325,11 +324,19 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
         subtitle: 'Estructura transparente para evaluar tu retorno desde el primer mes.',
         bullets: [
           `Qué incluye: ${pricing}, con acceso a ${f1}.`,
-          'Qué NO incluye: [PENDIENTE: detallar exclusiones o servicios fuera de alcance].',
+          notIncluded.length
+            ? `Qué NO incluye: lo definimos desde el inicio (${truncateWords(notIncluded.join(', '), 14)}), sin sorpresas.`
+            : 'Qué NO incluye: [PENDIENTE: detallar exclusiones o servicios fuera de alcance].',
           `Por qué vale la pena: resuelve ${p1} y protege tus resultados comerciales.`,
         ],
-        presenter_notes: `Nos gusta hablar de números de frente. La inversión planteada es ${pricing}. Si hay algún alcance adicional o exclusión específica, lo dejamos totalmente claro antes de iniciar.`,
-        visual_hint: `Resumen limpio de inversión destacando ${pricing} y los entregables principales.`,
+        presenter_notes: `Nos gusta hablar de números de frente. ${
+          pricing.startsWith('[')
+            ? 'El valor exacto queda por confirmar contigo (el documento no incluye precios).'
+            : `La inversión planteada es ${pricing}.`
+        } Si hay algún alcance adicional o exclusión específica, lo dejamos totalmente claro antes de iniciar.`,
+        visual_hint: pricing.startsWith('[')
+          ? 'Resumen limpio de inversión destacando el valor a confirmar y los entregables principales.'
+          : `Resumen limpio de inversión destacando ${pricing} y los entregables principales.`,
       },
       {
         order: 10,

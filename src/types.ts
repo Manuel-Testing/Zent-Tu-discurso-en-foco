@@ -60,6 +60,8 @@ export interface ProductBrief {
   objections: string[];
   differentiators: string[];
   cta: string;
+  /** Exclusiones declaradas (lo que NO incluye) — solo si el documento las trae. */
+  notIncluded?: string[];
   hasLiveDemo: boolean;
   hasRealScreenshots: boolean;
   screenshotsDescription: string;

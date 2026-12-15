@@ -1,4 +1,4 @@
-# Zent — Tu discurso, en foco (`v1.6.4`)
+# Zent — Tu discurso, en foco (`v1.6.5`)
 
 Plataforma web interactiva diseñada para crear, editar, proyectar y exportar **presentaciones comerciales B2B de 12 slides** y **guías de capacitación paso a paso** pensadas para clientes y equipos operativos en Latinoamérica.
 
@@ -90,6 +90,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 | `v1.6.2` | Corrección del auto-ajuste: escala exacta (`transform`) sin desbordes horizontales | ✅ Completado |
 | `v1.6.3` | Extracción de briefs en prosa fiable: secciones completas, viñetas sin pérdidas y precio nunca inventado | ✅ Completado |
 | `v1.6.4` | Slides de comparación limpias: celdas acotadas, etiquetas priorizadas y frases con gramática correcta | ✅ Completado |
+| `v1.6.5` | El brief basta: el generador agota el documento antes de pedir datos (solo quedan precio, clientes reales y capturas) | ✅ Completado |
 
 El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 
@@ -98,7 +99,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 ## 5. Arquitectura y archivos clave
 
 ```text
-├── package.json                      # Versión v1.6.4 y scripts de ejecución
+├── package.json                      # Versión v1.6.5 y scripts de ejecución
 ├── vite.config.ts                    # Configuración Vite con base '/zent/' en build y fallback 404.html
 ├── .github/workflows/deploy.yml      # Flujo automático de despliegue a GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000)
@@ -109,7 +110,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 │   └── icons/                        # Iconos de la app (192, 512 y apple-touch 180)
 ├── README.md                         # Visión general del sistema (este archivo)
 ├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
-├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.4)
+├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.5)
 ├── tests/
 │   ├── unit/                         # Pruebas unitarias (tsx): round-trip Markdown, respaldo y HTML compartido
 │   └── smoke/                        # Suite de humo jsdom: 10 escenarios del flujo completo sobre el build real
@@ -197,7 +198,7 @@ El proyecto ya está listo para publicarse en **GitHub Pages** sin configuració
 ## 8. Privacidad, calidad y control de interfaz
 
 - **Datos locales y privacidad:** todo vive en el `localStorage` del navegador. Los datos reales de clientes **nunca** se incorporan al código ni al repositorio (los ejemplos hardcodeados de clientes se eliminaron a petición del propietario).
-- **Nunca inventar datos:** los generadores y traductores marcan lo faltante como `[PENDIENTE]`; la importación valida y normaliza todo archivo externo (solo imágenes `data:image/*`, JSON estricto, Markdown con estructura conocida).
+- **Nunca inventar datos, nunca pedir lo que ya se sabe:** los generadores y traductores agotan el documento antes de marcar `[PENDIENTE]` — con un brief completo solo quedan pendientes los datos que únicamente tú aportas (precio exacto, clientes/métricas reales) y tus acciones (subir capturas). La importación valida y normaliza todo archivo externo (solo imágenes `data:image/*`, JSON estricto, Markdown con estructura conocida).
 - **Fidelidad de impresión:** los slides, las páginas del PDF y la guía imprimible conservan superficies sólidas y texto legible; el estilo «Cristal Aurora» (vidrio, degradados) solo se aplica a la interfaz, con reglas de impresión que fuerzan la salida limpia.
 - **Higiene de interfaz:** controles unificados para evitar duplicados (un único botón Presentar, un único selector de tema, un único índice de la guía), toasts de confirmación y diálogos de confirmación en acciones destructivas.
 
