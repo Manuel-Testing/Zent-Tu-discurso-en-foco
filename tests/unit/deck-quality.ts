@@ -67,8 +67,8 @@ if (s7 && s7.comparison_rows) {
     /^Marca propia/.test(s7.comparison_rows[1].product)
   );
   check(
-    'el precio pendiente conserva su marca [PENDIENTE',
-    /\[PENDIENTE/.test(s7.comparison_rows[3].product)
+    'la fila de Inversión NO lleva marcador (el precio se marca solo en la slide 9)',
+    !/\[PENDIENTE/.test(s7.comparison_rows[3].product)
   );
   const bullet2 = s7.bullets[1] ?? '';
   check('punto 2 arranca con el patrón de comparación', bullet2.startsWith('Frente a soluciones genéricas:'));
@@ -92,9 +92,48 @@ check(
   (s8?.bullets.filter((b) => b.includes('[PENDIENTE')) ?? []).length === 1
 );
 const audit = auditDeck(deck, false);
+const allText = deck.slides
+  .map((s) => [s.title, s.subtitle, ...s.bullets, s.presenter_notes, s.visual_hint].join(' '))
+  .join(' ');
+const priceMarkers = (allText.match(/\[PENDIENTE: Precio \/ Inversión\]/g) || []).length;
 check(
-  `el deck completo deja ≤ 5 pendientes (solo datos ausentes del documento) — hoy: ${audit.totalPending}`,
-  audit.totalPending <= 5
+  'el precio pendiente se marca UNA sola vez en todo el deck',
+  priceMarkers === 1
+);
+check(
+  `el deck completo deja ≤ 4 pendientes (solo datos ausentes del documento) — hoy: ${audit.totalPending}`,
+  audit.totalPending <= 4
+);
+
+// Regla v1.6.7 (deuda de presentación): un dato ausente = UN marcador, sin
+// importar cuántas slides lo mencionen.
+const poorBrief: ProductBrief = {
+  ...brief,
+  pricing: '',
+  objections: [],
+  notIncluded: undefined,
+};
+const poorDeck = generateLocalPresentationDeck(poorBrief);
+const poorAudit = auditDeck(poorDeck, false);
+const s9p = poorDeck.slides.find((s) => s.order === 9);
+const s10p = poorDeck.slides.find((s) => s.order === 10);
+check(
+  `brief sin precio/objeciones/exclusiones: total 5 marcadores (uno por hueco) — hoy: ${poorAudit.totalPending}`,
+  poorAudit.totalPending === 5
+);
+check(
+  'slide 9 combina precio y exclusiones en UN marcador',
+  (s9p?.bullets.filter((b) => b.includes('[PENDIENTE')) ?? []).length === 1
+);
+check(
+  'slide 10 consolida el FAQ en UN marcador',
+  (s10p?.bullets.filter((b) => b.includes('[PENDIENTE')) ?? []).length === 1
+);
+const s12p = poorDeck.slides.find((s) => s.order === 12);
+check(
+  'el cierre lleva el resumen único de huecos (texto plano, sin marcadores)',
+  /Checklist antes de presentar:/.test(s12p?.presenter_notes ?? '') &&
+    !(s12p?.presenter_notes ?? '').includes('[PENDIENTE')
 );
 
 if (failed) {

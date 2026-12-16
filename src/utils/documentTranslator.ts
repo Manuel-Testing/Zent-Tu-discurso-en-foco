@@ -1,5 +1,6 @@
 import { ProductBrief, TrainingGuideBrief } from '../types';
 import { parseRawBriefText, parseRawGuideBriefText } from './localGenerators';
+import { truncateWords as truncateWordsShared } from './text';
 
 /**
  * Traductor local de documentos (README.md, Project Brief, notas) → ProductBrief.
@@ -104,10 +105,9 @@ function truncateAtSentence(text: string, maxWords: number): string {
   return out.join(' ');
 }
 
+// Comportamiento del traductor: los cortes de prosa se marcan con «…».
 function truncateWords(text: string, maxWords: number): string {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length <= maxWords) return words.join(' ');
-  return `${words.slice(0, maxWords).join(' ')}…`;
+  return truncateWordsShared(text, maxWords, true);
 }
 
 function cleanItem(text: string): string {

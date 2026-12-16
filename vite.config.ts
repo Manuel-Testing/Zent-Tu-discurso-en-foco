@@ -35,6 +35,29 @@ export default defineConfig(({command}) => {
           }
         },
       },
+      // Estampa CACHE_VERSION del service worker con la versión de package.json
+      // en cada build (v1.6.7): antes quedaba congelada y las cachés viejas no
+      // se purgaban entre releases.
+      {
+        name: 'stamp-sw-version',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const swFile = path.resolve(import.meta.dirname, 'dist/sw.js');
+          const pkgFile = path.resolve(import.meta.dirname, 'package.json');
+          if (!fs.existsSync(swFile)) {
+            return;
+          }
+          const {version} = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
+          const sw = fs.readFileSync(swFile, 'utf8');
+          fs.writeFileSync(
+            swFile,
+            sw.replace(/const CACHE_VERSION = ['"][^'"]*['"];/, `const CACHE_VERSION = 'zent-v${version}-1';`)
+          );
+        },
+      },
     ],
     resolve: {
       alias: {
