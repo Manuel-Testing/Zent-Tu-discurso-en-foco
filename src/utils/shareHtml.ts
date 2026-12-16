@@ -29,7 +29,9 @@ function renderSlide(slide: SlideData, productName: string, index: number): stri
     slide.comparison_rows && slide.comparison_rows.length > 0
       ? renderTable(slide.comparison_rows, productName)
       : '';
-  const image = slide.image ? `<img class="shot" src="${slide.image}" alt="Imagen del producto" />` : '';
+  const image = slide.image
+    ? `<img class="shot" src="${escapeHtml(slide.image)}" alt="Imagen del producto" />`
+    : '';
   const subtitle = slide.subtitle ? `<p class="sub">${escapeHtml(slide.subtitle)}</p>` : '';
   return `
   <section class="slide${index === 0 ? ' cover' : ''}">

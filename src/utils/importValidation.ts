@@ -27,6 +27,9 @@ export function normalizeSlide(raw: Partial<SlideData>, index: number): SlideDat
     presenter_notes: asString(raw.presenter_notes),
     visual_hint: asString(raw.visual_hint),
     ...(Array.isArray(raw.comparison_rows) ? { comparison_rows: raw.comparison_rows } : {}),
+    ...(typeof raw.cta_label === 'string' && raw.cta_label.trim()
+      ? { cta_label: raw.cta_label }
+      : {}),
     ...(typeof raw.image === 'string' && raw.image.startsWith('data:image/')
       ? { image: raw.image }
       : {}),

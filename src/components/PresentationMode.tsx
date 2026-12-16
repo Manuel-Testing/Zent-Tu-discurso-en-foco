@@ -264,7 +264,7 @@ export function PresentationMode({
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="h-full w-full"
             >
-              <PresentationSlide slide={currentSlide} productName={deck.presentation.product} />
+              <PresentationSlide slide={currentSlide} productName={deck.presentation.product} totalSlides={total} />
             </motion.div>
           </AnimatePresence>
         </div>

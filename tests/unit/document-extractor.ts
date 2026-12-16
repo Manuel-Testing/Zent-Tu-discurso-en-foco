@@ -120,6 +120,18 @@ check(
   ex.missingFields.length === 1 && ex.missingFields[0] === 'Precio / Inversión'
 );
 
+// Regresión v1.6.8: el nombre sale también de encabezados («# Nombre»
+// markdown o «🔥 Nombre» con emoji), no solo de líneas planas o negrita.
+const mdTitle = parseDocumentToBrief(
+  '# CatastraLite\n\n**CatastraLite** ayuda a ordenar la operación de agencias pequeñas con poco tiempo.\n\n💡 Problema\n\n- información dispersa entre mensajes;\n- precios sin control.'
+);
+check('título desde encabezado markdown «# Nombre»', mdTitle.brief.productName === 'CatastraLite');
+check('«💡 Problema» sigue siendo sección (no se traga como título)', mdTitle.brief.painPoints.length >= 2);
+const emojiTitle = parseDocumentToBrief('🔥 Mi Producto\n\n💡 Problema\n\n- un dolor;\n- otro dolor;');
+check('título desde encabezado con emoji «🔥 Nombre»', emojiTitle.brief.productName === 'Mi Producto');
+const sectionFirst = parseDocumentToBrief('💡 Problema\n\n- dolor uno;\n- dolor dos;');
+check('un documento sin título no inventa nombre desde «💡 Problema»', sectionFirst.brief.productName === '');
+
 if (failed) {
   console.error(`\n${failed} comprobación(es) fallaron ❌`);
   process.exit(1);

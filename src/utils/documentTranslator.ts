@@ -202,6 +202,13 @@ function buildSections(raw: string): { title: string; sections: DocSection[] } {
 
     if (mdHeading || bold || numbered || emoji) {
       const text = mdHeading ? mdHeading[2] : bold ? bold : numbered ? line.replace(/^\d+[.)]\s+/, '') : line.replace(/^[^\w\sáéíóúüñ]{1,4}\s+/i, '');
+      // Un PRIMER encabezado que no corresponde a ninguna sección conocida es
+      // el título del documento («# Mi Producto», «🔥 Mi Producto»). Si clasifica
+      // como sección («💡 Problema»), se queda como sección.
+      if (!title && !preambleDone && classifySection(normalizeHeading(text)) === 'skip') {
+        title = stripInlineMarkdown(text);
+        continue;
+      }
       preambleDone = true;
       current = {
         title: text,

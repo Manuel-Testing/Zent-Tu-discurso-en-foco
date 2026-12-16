@@ -3,7 +3,8 @@
 // el documento realmente NO trae. Contenido 100% sintético.
 // Correr con: bun tests/unit/deck-quality.ts  (o tsx)
 import { generateLocalPresentationDeck } from '../../src/utils/localGenerators';
-import { auditDeck } from '../../src/utils/deckValidation';
+import { auditDeck, toStrictOutputJson } from '../../src/utils/deckValidation';
+import { parseImportedDeck } from '../../src/utils/importValidation';
 import { ProductBrief } from '../../src/types';
 
 let failed = 0;
@@ -135,6 +136,38 @@ check(
   /Checklist antes de presentar:/.test(s12p?.presenter_notes ?? '') &&
     !(s12p?.presenter_notes ?? '').includes('[PENDIENTE')
 );
+
+// Regresión v1.6.8: bordes acotados — precio y features largos no desbordan.
+const longBrief: ProductBrief = {
+  ...brief,
+  pricing: 'cinco mil dólares anuales por agencia con hasta quince asesores incluidos y soporte premium',
+  features: ['palabra '.repeat(100).trim(), ...brief.features.slice(1)],
+};
+const longDeck = generateLocalPresentationDeck(longBrief);
+const s7l = longDeck.slides.find((s) => s.order === 7)!;
+const priceCellWords = s7l.comparison_rows![3].product
+  .replace(/…/g, '')
+  .split(/\s+/)
+  .filter(Boolean).length;
+check(`precio largo acotado en la tabla (≤ 12 palabras) — hoy ${priceCellWords}`, priceCellWords <= 12);
+check(
+  'feature larga acotada en slide 6 (≤ 22 palabras)',
+  longDeck.slides[5].bullets[0].split(/\s+/).filter(Boolean).length <= 22
+);
+
+// Regresión v1.6.8: cta_label e imagen sobreviven/validan en el JSON.
+const rt = parseImportedDeck(toStrictOutputJson(deck));
+check(
+  'cta_label sobrevive al roundtrip JSON (export → import)',
+  Boolean(rt.deck.slides.find((s) => s.order === 12)?.cta_label) &&
+    rt.deck.slides.find((s) => s.order === 12)?.cta_label === deck.slides.find((s) => s.order === 12)?.cta_label
+);
+const evil = JSON.parse(toStrictOutputJson(deck)) as ProductBrief & {
+  slides: Array<{ image?: string }>;
+};
+evil.slides[0].image = 'x" onerror="alert(1)';
+const cleaned = parseImportedDeck(JSON.stringify(evil));
+check('imagen no embebida (inyectada/externa) se descarta al importar JSON', !cleaned.deck.slides[0].image);
 
 if (failed) {
   console.error(`\n${failed} comprobación(es) fallaron ❌`);

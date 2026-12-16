@@ -2,6 +2,7 @@ import { AlertTriangle, Check, Copy, Download, FileText, Pencil, X } from 'lucid
 import { useEffect, useState } from 'react';
 import { PresentationDeck } from '../types';
 import { auditDeck, toMarkdownScript, toStrictOutputJson } from '../utils/deckValidation';
+import { parseImportedDeck } from '../utils/importValidation';
 
 interface JsonExportViewProps {
   deck: PresentationDeck;
@@ -63,17 +64,9 @@ export function JsonExportView({
 
   const handleApplyJson = () => {
     try {
-      const parsed = JSON.parse(jsonDraft) as PresentationDeck;
-      if (
-        !parsed ||
-        typeof parsed !== 'object' ||
-        !parsed.presentation ||
-        !Array.isArray(parsed.slides) ||
-        parsed.slides.length === 0
-      ) {
-        setJsonError('El JSON debe incluir "presentation" y una lista válida en "slides".');
-        return;
-      }
+      // El mismo validador de la importación de archivos: normaliza tipos,
+      // conserva cta_label y solo acepta imágenes embebidas (data:image/).
+      const { deck: parsed } = parseImportedDeck(jsonDraft);
 
       onUpdateDeck(parsed);
       setJsonError(null);
@@ -82,9 +75,7 @@ export function JsonExportView({
       setTimeout(() => setSavedToast(false), 2500);
     } catch (err: unknown) {
       setJsonError(
-        err instanceof Error
-          ? `Error de sintaxis JSON: ${err.message}`
-          : 'El texto no es un JSON válido.'
+        err instanceof Error ? err.message : 'El texto no es un JSON válido.'
       );
     }
   };
