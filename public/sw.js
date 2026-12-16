@@ -2,10 +2,11 @@
  * Tras la primera visita, la app funciona 100% sin conexión: el shell, los
  * assets con hash y las fuentes quedan en caché; los datos viven en
  * localStorage (no los toca este SW).
- * INVARIANTE: al cambiar estructuralmente los assets estáticos o este archivo,
- * sube CACHE_VERSION para forzar la actualización de la caché. */
+ * CACHE_VERSION se estampa sola en cada build con la versión de
+ * package.json (plugin `stamp-sw-version` de vite.config.ts): no la edites
+ * a mano aquí; el valor de este archivo fuente es solo un marcador. */
 
-const CACHE_VERSION = 'zent-v1.5.0-1';
+const CACHE_VERSION = 'zent-dev';
 const CORE = [
   './',
   './index.html',

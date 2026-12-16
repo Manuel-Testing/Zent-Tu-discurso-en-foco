@@ -5,15 +5,10 @@ import {
   ProductBrief,
   TrainingGuideBrief,
 } from '../types';
+import { truncateWords } from './text';
 
 function cleanList(items: string[]): string[] {
   return items.map((s) => s.trim()).filter(Boolean);
-}
-
-function truncateWords(text: string, maxWords: number): string {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  if (words.length <= maxWords) return words.join(' ');
-  return words.slice(0, maxWords).join(' ');
 }
 
 export function parseRawBriefText(raw: string): ProductBrief {
@@ -134,6 +129,7 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
   const diffs = cleanList(brief.differentiators);
   const objections = cleanList(brief.objections);
   const notIncluded = cleanList(brief.notIncluded ?? []);
+  const hasPricing = brief.pricing.trim().length > 0;
 
   const p1 = pains[0] || '[PENDIENTE: Problema principal 1]';
   const p2 = pains[1] || '[PENDIENTE: Problema principal 2]';
@@ -177,7 +173,9 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
       criteria: 'Inversión',
       today: 'Costos ocultos por errores o retrasos',
       others: 'Licencias rígidas o cobros por módulo',
-      product: pricing,
+      // El precio se marca UNA sola vez en todo el deck (slide 9): aquí solo
+      // se señala dónde se detalla, sin un segundo marcador [PENDIENTE].
+      product: hasPricing ? pricing : 'A confirmar en la slide de inversión',
     },
   ];
 
@@ -190,13 +188,24 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
           return `${cleanQ} → [PENDIENTE: confirmar respuesta exacta según condiciones comerciales].`;
         })
       : [
-          '¿Cuánto tiempo toma implementarlo? → [PENDIENTE: indicar tiempo de puesta en marcha].',
-          '¿Incluye soporte para mi equipo? → [PENDIENTE: confirmar acompañamiento incluido].',
-          '¿Qué pasa si decido cancelar? → [PENDIENTE: confirmar política de salida].',
+          // Sin objeciones en el documento: UN solo marcador consolidado
+          // (antes eran 3 preguntas con 3 marcadores, tres veces más ruido).
+          'Dudas de siempre: tiempos de implementación, soporte y acompañamiento.',
+          '→ [PENDIENTE: redactar aquí tus objeciones y respuestas reales].',
         ];
 
   const formalPrefix =
     tone === 'formal' ? 'Estimados, ' : tone === 'técnico' ? 'Revisemos en detalle: ' : 'Te cuento directo: ';
+
+  // Resumen único de huecos (v1.6.7): una sola lista, en texto plano y sin
+  // marcadores, para cerrar antes de presentar. Va en las notas del cierre.
+  const gaps: string[] = [];
+  if (!brief.hasRealScreenshots) gaps.push('subir capturas reales');
+  if (!hasPricing) gaps.push('definir precio / inversión');
+  if (!notIncluded.length) gaps.push('detallar qué NO incluye');
+  if (!objections.length) gaps.push('redactar objeciones y respuestas');
+  gaps.push('añadir testimonios o métricas de piloto');
+  gaps.push('confirmar política de entrega de datos');
 
   return {
     presentation: {
@@ -323,10 +332,21 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
         title: 'Inversión clara y sin sorpresas',
         subtitle: 'Estructura transparente para evaluar tu retorno desde el primer mes.',
         bullets: [
-          `Qué incluye: ${pricing}, con acceso a ${f1}.`,
-          notIncluded.length
-            ? `Qué NO incluye: lo definimos desde el inicio (${truncateWords(notIncluded.join(', '), 14)}), sin sorpresas.`
-            : 'Qué NO incluye: [PENDIENTE: detallar exclusiones o servicios fuera de alcance].',
+          ...(notIncluded.length
+            ? [
+                `Qué incluye: ${pricing}, con acceso a ${f1}.`,
+                `Qué NO incluye: lo definimos desde el inicio (${truncateWords(notIncluded.join(', '), 14)}), sin sorpresas.`,
+              ]
+            : hasPricing
+              ? [
+                  `Qué incluye: ${pricing}, con acceso a ${f1}.`,
+                  'Qué NO incluye: [PENDIENTE: detallar exclusiones o servicios fuera de alcance].',
+                ]
+              : [
+                  // Condiciones comerciales ausentes: UN solo marcador para
+                  // precio y exclusiones (antes se marcaban dos veces).
+                  'Qué incluye y qué NO incluye: [PENDIENTE: define Precio / Inversión y las exclusiones del servicio].',
+                ]),
           `Por qué vale la pena: resuelve ${p1} y protege tus resultados comerciales.`,
         ],
         presenter_notes: `Nos gusta hablar de números de frente. ${
@@ -370,7 +390,7 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
           'Cero riesgo: evalúas el encaje real con tu equipo antes de comprometerte.',
         ],
         cta_label: cta,
-        presenter_notes: `Para cerrar, si ves sentido en resolver esto para tu equipo, el siguiente paso es muy sencillo: ${cta}. En pocos minutos revisamos tus dudas y definimos cómo arrancar.`,
+        presenter_notes: `Para cerrar, si ves sentido en resolver esto para tu equipo, el siguiente paso es muy sencillo: ${cta}. En pocos minutos revisamos tus dudas y definimos cómo arrancar. Checklist antes de presentar: ${gaps.join(', ')}.`,
         visual_hint: `Botón principal destacado con el texto "${cta}" y datos de contacto directo.`,
       },
     ],

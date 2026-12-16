@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.6`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.7`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -103,7 +103,17 @@ Objetivo: generar → subir capturas → presentar. Sin rellenar lo que el brief
 
 ---
 
-## v1.6.6 — Briefs comerciales con encabezados en negrita *(Completado — versión actual)*
+## v1.6.6 — Briefs comerciales con encabezados en negrita *(Completado)*
 
 - **Briefs comerciales reales bien extraídos *(disponible)*:** el documento comercial clásico —encabezados en negrita (`**Título**`), subtítulos «huérfanos» que titulan la sección anterior (p. ej. «Fichas comerciales» dentro de «Catálogo»), viñetas de beneficios sin sección propia— ahora se interpreta en vez de colapsar al preámbulo (antes: 42 «por confirmar»; ahora: ~9, y solo por datos ausentes del documento). Las secciones meta («Un producto con potencial comercial») se descartan, las características más descriptivas encabezan la lista y la descripción sale de la prosa inicial real.
+
+---
+
+## v1.6.7 — Menos ruido *(Completado — versión actual)*
+
+Deuda técnica pagada para que el deck no grite «pendiente» más de la cuenta:
+- **Cada dato ausente se marca UNA sola vez *(disponible)*:** el precio ya no se marca en la tabla y en la slide de inversión (solo en la inversión); sin objeciones, el FAQ se resume en un marcador en vez de tres; precio y exclusiones comparten marcador cuando ambos faltan. Un brief sin esos datos deja 5 marcadores (antes 9): capturas, testimonios, condiciones comerciales, FAQ y política de datos. El cierre incluye un checklist único de huecos en texto plano.
+- **Pruebas como gate de CI *(disponible)*:** `test:unit` + `test:smoke` + verificación del service worker ahora corren en el deploy y en un check de PR (`ci.yml`) — antes ningún deploy se validaba con pruebas.
+- **CACHE_VERSION automática *(disponible)*:** el service worker se estampa con la versión de `package.json` en cada build (antes congelada en v1.5.0).
+- **Script de release *(disponible)*:** `npm run release -- X.Y.Z` sincroniza los 6 sitios que mencionan la versión con patrones anclados (sin `sed` ciegos) y recuerda el contenido manual.
 

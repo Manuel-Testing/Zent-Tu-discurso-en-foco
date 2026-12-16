@@ -1,4 +1,4 @@
-# Zent — Tu discurso, en foco (`v1.6.6`)
+# Zent — Tu discurso, en foco (`v1.6.7`)
 
 Plataforma web interactiva diseñada para crear, editar, proyectar y exportar **presentaciones comerciales B2B de 12 slides** y **guías de capacitación paso a paso** pensadas para clientes y equipos operativos en Latinoamérica.
 
@@ -92,6 +92,7 @@ Funciona **100% de forma local en el navegador** (sin requerir APIs externas ni 
 | `v1.6.4` | Slides de comparación limpias: celdas acotadas, etiquetas priorizadas y frases con gramática correcta | ✅ Completado |
 | `v1.6.5` | El brief basta: el generador agota el documento antes de pedir datos (solo quedan precio, clientes reales y capturas) | ✅ Completado |
 | `v1.6.6` | Briefs comerciales con encabezados en negrita: secciones, subtítulos huérfanos y viñetas de beneficios se interpretan en vez de colapsar (42 → ~9 «por confirmar») | ✅ Completado |
+| `v1.6.7` | Menos ruido: cada dato ausente se marca UNA sola vez (9 → 5 marcadores), tests como gate de CI, CACHE_VERSION automática y script de release | ✅ Completado |
 
 El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 
@@ -100,7 +101,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 ## 5. Arquitectura y archivos clave
 
 ```text
-├── package.json                      # Versión v1.6.6 y scripts de ejecución
+├── package.json                      # Versión v1.6.7 y scripts de ejecución
 ├── vite.config.ts                    # Configuración Vite con base '/zent/' en build y fallback 404.html
 ├── .github/workflows/deploy.yml      # Flujo automático de despliegue a GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000)
@@ -111,7 +112,7 @@ El detalle de cada hito vive en [`ROADMAP.md`](./ROADMAP.md).
 │   └── icons/                        # Iconos de la app (192, 512 y apple-touch 180)
 ├── README.md                         # Visión general del sistema (este archivo)
 ├── AGENTS.md                         # Guía técnica de continuidad e invariantes para IA
-├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.6)
+├── ROADMAP.md                        # Hoja de ruta versionada (v1.0.0 → v1.6.7)
 ├── tests/
 │   ├── unit/                         # Pruebas unitarias (tsx): round-trip Markdown, respaldo y HTML compartido
 │   └── smoke/                        # Suite de humo jsdom: 10 escenarios del flujo completo sobre el build real

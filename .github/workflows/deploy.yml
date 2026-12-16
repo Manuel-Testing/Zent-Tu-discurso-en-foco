@@ -37,10 +37,19 @@ jobs:
       - name: Verificar TypeScript
         run: npm run lint
 
+      - name: Pruebas unitarias
+        run: npm run test:unit
+
       - name: Compilar para GitHub Pages
         env:
           VITE_BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
         run: npm run build
+
+      - name: Verificar CACHE_VERSION del service worker
+        run: grep -q "zent-v$(node -p "require('./package.json').version")" dist/sw.js
+
+      - name: Pruebas de humo (smoke)
+        run: npm run test:smoke
 
       - name: Subir artefacto de Pages
         uses: actions/upload-pages-artifact@v3

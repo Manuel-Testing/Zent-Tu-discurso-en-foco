@@ -1,0 +1,39 @@
+name: CI
+
+# Los PRs necesitan un check real (v1.6.7): antes solo el deploy de main
+# compilaba, y ninguna prueba se ejecutaba en CI — una regresión podía
+# desplegarse en verde.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependencias
+        run: npm ci --legacy-peer-deps
+
+      - name: Verificar TypeScript
+        run: npm run lint
+
+      - name: Pruebas unitarias
+        run: npm run test:unit
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Verificar CACHE_VERSION del service worker
+        run: grep -q "zent-v$(node -p "require('./package.json').version")" dist/sw.js
+
+      - name: Pruebas de humo (smoke)
+        run: npm run test:smoke
