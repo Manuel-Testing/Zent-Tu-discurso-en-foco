@@ -1,6 +1,6 @@
 # ROADMAP — Zent — Tu discurso, en foco
 
-Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.7`).  
+Este documento define la evolución planificada del sistema a partir de la versión estable actual (`v1.6.8`).  
 Convención de versionado: **Semantic Versioning (`MAJOR.MINOR.PATCH`)** sincronizada entre `package.json`, `README.md`, `AGENTS.md` y este archivo.
 
 ---
@@ -109,11 +109,23 @@ Objetivo: generar → subir capturas → presentar. Sin rellenar lo que el brief
 
 ---
 
-## v1.6.7 — Menos ruido *(Completado — versión actual)*
+## v1.6.7 — Menos ruido *(Completado)*
 
 Deuda técnica pagada para que el deck no grite «pendiente» más de la cuenta:
 - **Cada dato ausente se marca UNA sola vez *(disponible)*:** el precio ya no se marca en la tabla y en la slide de inversión (solo en la inversión); sin objeciones, el FAQ se resume en un marcador en vez de tres; precio y exclusiones comparten marcador cuando ambos faltan. Un brief sin esos datos deja 5 marcadores (antes 9): capturas, testimonios, condiciones comerciales, FAQ y política de datos. El cierre incluye un checklist único de huecos en texto plano.
 - **Pruebas como gate de CI *(disponible)*:** `test:unit` + `test:smoke` + verificación del service worker ahora corren en el deploy y en un check de PR (`ci.yml`) — antes ningún deploy se validaba con pruebas.
 - **CACHE_VERSION automática *(disponible)*:** el service worker se estampa con la versión de `package.json` en cada build (antes congelada en v1.5.0).
 - **Script de release *(disponible)*:** `npm run release -- X.Y.Z` sincroniza los 6 sitios que mencionan la versión con patrones anclados (sin `sed` ciegos) y recuerda el contenido manual.
+
+---
+
+## v1.6.8 — Bordes limpios *(Completado — versión actual)*
+
+Auditoría completa de la app (suites, baterías de casos límite, revisión estática y runtime) con 8 bugs eliminados:
+- **Título desde encabezados *(disponible)*:** los documentos que empiezan con `# Nombre` o `🔥 Nombre` ya detectan el producto (antes quedaba `[PENDIENTE: Nombre]` fantasma). Un encabezado que clasifica como sección («💡 Problema») nunca se traga como título.
+- **Auto-ajuste al redimensionar *(disponible)*:** la escala de la slide se re-mide al cambiar el tamaño de la ventana (con throttle de frame).
+- **Total de slides dinámico *(disponible)*:** la cabecera ya no dice «/ 12» fijo en decks importados con otra cantidad.
+- **JSON blindado *(disponible)*:** «Aplicar JSON» usa el mismo validador de la importación (imágenes solo `data:image/`, tipos normalizados), el HTML de compartir escapa el atributo de imagen y `cta_label` sobrevive al roundtrip export→import.
+- **Celdas acotadas *(disponible)*:** el precio largo ya no desborda la tabla de la slide 7 y las features del brief manual se limitan a 22 palabras.
+- **Locales unificados *(disponible)*:** fechas en `es-VE` en todas las vistas.
 

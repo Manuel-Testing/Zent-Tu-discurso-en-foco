@@ -1,7 +1,7 @@
 # AGENTS.md — Guía de Continuidad para Agentes de IA
 
 **Proyecto:** Zent — Tu discurso, en foco  
-**Versión actual:** `v1.6.7`  
+**Versión actual:** `v1.6.8`  
 **Stack:** React 19 + Vite 8 + Tailwind CSS v4 + TypeScript + Express + Lucide React + Motion
 
 Este documento existe para que cualquier agente de IA o desarrollador que retome el repositorio comprenda de inmediato la arquitectura, las reglas editoriales, las decisiones de diseño ya tomadas y los límites que **no deben romperse**.
@@ -56,7 +56,7 @@ Este documento existe para que cualquier agente de IA o desarrollador que retome
 ## 2. Mapa Completo del Código
 
 ```text
-├── package.json                      # Versión semántica (1.6.7) y scripts dev/build/lint/start
+├── package.json                      # Versión semántica (1.6.8) y scripts dev/build/lint/start
 ├── vite.config.ts                    # Base '/zent/' para GitHub Pages en build y copia de 404.html
 ├── .github/workflows/deploy.yml      # GitHub Actions para compilar y publicar en GitHub Pages
 ├── server.ts                         # Servidor Express + Vite (puerto 3000, erasable TS)

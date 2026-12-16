@@ -178,7 +178,7 @@ export function PdfExportView({ deck, onClose }: PdfExportViewProps) {
                 }}
               >
                 {page.kind === 'slides' ? (
-                  <PresentationSlide slide={page.slide} productName={deck.presentation.product} />
+                  <PresentationSlide slide={page.slide} productName={deck.presentation.product} totalSlides={deck.slides.length} />
                 ) : (
                   <NotesPage slide={page.slide} productName={deck.presentation.product} />
                 )}

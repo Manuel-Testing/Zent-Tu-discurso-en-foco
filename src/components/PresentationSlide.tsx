@@ -11,6 +11,8 @@ export const SLIDE_DESIGN_HEIGHT = 720;
 interface PresentationSlideProps {
   slide: SlideData;
   productName: string;
+  /** Total real de slides del deck (importados pueden no ser 12). */
+  totalSlides?: number;
 }
 
 /**
@@ -21,7 +23,7 @@ interface PresentationSlideProps {
  * scale) se reduce hasta caber completo — Presentar, vista general y PDF
  * nunca cortan información.
  */
-export function PresentationSlide({ slide, productName }: PresentationSlideProps) {
+export function PresentationSlide({ slide, productName, totalSlides = 12 }: PresentationSlideProps) {
   const meta = SLIDE_STRUCTURE_META.find((m) => m.order === slide.order);
   const safeProduct = productName || 'Tu Producto';
   const isComparisonSlide =
@@ -60,7 +62,19 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
     // Re-medir cuando una imagen del slide termine de cargar.
     const onLoad = () => measureFit();
     el.addEventListener('load', onLoad, true);
-    return () => el.removeEventListener('load', onLoad, true);
+    // Re-medir al redimensionar la ventana (con throttle de frame): sin esto,
+    // el fit quedaba desfasado y el contenido se desbordaba o encogía.
+    let raf = 0;
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => measureFit());
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      el.removeEventListener('load', onLoad, true);
+      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(raf);
+    };
   }, [slide, productName, measureFit]);
 
   return (
@@ -69,7 +83,7 @@ export function PresentationSlide({ slide, productName }: PresentationSlideProps
       <div className="flex items-center justify-between gap-6 px-12 pt-9 pb-4">
         <div className="flex items-center gap-3 text-[15px]">
           <span className="font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums">
-            {String(slide.order).padStart(2, '0')} / 12
+            {String(slide.order).padStart(2, '0')} / {totalSlides}
           </span>
           <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
             ·

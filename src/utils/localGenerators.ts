@@ -124,8 +124,10 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
   const pricing = brief.pricing.trim() || '[PENDIENTE: Precio / Inversión]';
   const cta = brief.cta.trim() || '[PENDIENTE: Definir llamado a la acción]';
 
-  const pains = cleanList(brief.painPoints);
-  const features = cleanList(brief.features);
+  // Las listas del brief manual pueden venir sin acotar: se limitan aquí para
+  // que ninguna slide se desborde (las del documento ya vienen ≤ 22 palabras).
+  const pains = cleanList(brief.painPoints).map((p) => truncateWords(p, 22));
+  const features = cleanList(brief.features).map((f) => truncateWords(f, 22));
   const diffs = cleanList(brief.differentiators);
   const objections = cleanList(brief.objections);
   const notIncluded = cleanList(brief.notIncluded ?? []);
@@ -174,8 +176,9 @@ export function generateLocalPresentationDeck(brief: ProductBrief): Presentation
       today: 'Costos ocultos por errores o retrasos',
       others: 'Licencias rígidas o cobros por módulo',
       // El precio se marca UNA sola vez en todo el deck (slide 9): aquí solo
-      // se señala dónde se detalla, sin un segundo marcador [PENDIENTE].
-      product: hasPricing ? pricing : 'A confirmar en la slide de inversión',
+      // se señala dónde se detalla, sin un segundo marcador [PENDIENTE]. La
+      // celda se acota como las demás para no desbordar la tabla.
+      product: hasPricing ? shortCell(pricing) : 'A confirmar en la slide de inversión',
     },
   ];
 

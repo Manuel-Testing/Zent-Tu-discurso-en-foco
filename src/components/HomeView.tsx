@@ -14,7 +14,7 @@ interface HomeViewProps {
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(iso).toLocaleDateString('es-VE', { day: 'numeric', month: 'short', year: 'numeric' });
   } catch {
     return '';
   }
